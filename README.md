@@ -17,7 +17,7 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 | `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo**, which goes straight in with no seat to pick. Signing in shows *You're signed in* (the workspace isn't built yet), with *Sign out*. The brand panel is **the city**. |
 
 **Things to try**
-- Switch between light and dark with the sun and moon buttons. The choice is remembered on every page and in every open tab.
+- Switch between light and dark with the sun and moon buttons. The choice stays on every page and in every open tab, and goes along to ASH, the other products and the Design Docs.
 - Watch the brand panel. The street map draws in, traffic lights glide along the main roads and the expressway, and one after another a route is drawn turn by turn from a *you are here* dot to a location pin with its time and distance. Then the navigation arrow drives it with a fading trail, and the destination pings.
 - Sign in with any username and the password `wrong` to see the error. Leave a field empty to see its message. Turn on Caps Lock in the password field.
 - Choose **Explore the demo** to go straight in.
@@ -46,7 +46,7 @@ platform/
 │  ├─ img/               arah-logo.svg (light), arah-logo-reversed.svg (dark), arah-symbol.svg (light), arah-symbol-reversed.svg (dark), favicon.svg
 │  ├─ vendor/            third-party scripts, when a page needs one (empty for now, as on Smart GeoRisk)
 │  └─ js/
-│     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice
+│     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice and takes it along
 │     ├─ app.js          the demo seats and the session (the app shell joins it with the first workspace page)
 │     └─ login.js        the city's traffic and routes, sign in, the demo seats
 └─ package.json          Tailwind build scripts
@@ -90,7 +90,7 @@ The token names describe a role, so in light mode `ice` is the dark text colour 
 
 ## Light and dark mode
 
-- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Dark is the default; the choice is saved in `localStorage` (`arah.colorMode`).
+- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Dark is the default. The choice is saved on the device (`localStorage`: `ash-family.colorMode`, shared with ASH, the other products and the Design Docs, and `arah.colorMode`), and every link takes it along (`login.html#dark`), so it also stays where storage is not shared or is blocked. A script that opens a page does the same with `ARAH.colorMode.carry(url)`.
 - The tokens above are swapped under that attribute, so existing `bg-*`, `text-*` and `border-*` classes follow the mode on their own.
 - `data-color-mode="dark"` on any element keeps it dark in light mode.
 - For a one-off light-mode tweak, use the `light:` variant, e.g. `light:bg-sea/[0.07]`.

@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="refresh" content="0; url=login.html" />
   <title>ARAH</title>
   <meta name="claude:search" content="Clickable prototype of ARAH, ASH's road navigation platform for route planning, turn-by-turn navigation and live traffic. For now it is the login page: sign in with a username and password from your administrator, or go straight into the demo. The brand panel is an animated city street map at night, with traffic and routes driven by the ARAH chevron. Dark and light mode." />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
   <script src="assets/js/theme.js"></script>
+  <!-- On to the login page, in the colour mode of the page you came from -->
+  <script>location.replace(ARAH.colorMode.carry('login.html'));</script>
+  <noscript><meta http-equiv="refresh" content="0; url=login.html" /></noscript>
   <style>
     body { background: #06101C; color: #EDF3F8; font-family: system-ui, sans-serif; }
     a { color: #00CCFF; }
