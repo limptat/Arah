@@ -14,8 +14,8 @@
    Signing in shows a "You're signed in" view, because the platform is the login page for now.
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
-  // The city: traffic lights glide along the arterials and the expressway, and one route after another is drawn turn by
-  // turn from a "you are here" dot to a pin with its time and distance, then driven by the navigation arrow (lying on the
+  // The city: a train runs on the railway, traffic lights glide along the arterials and the expressway, and one route after another is drawn turn by
+  // turn from a "you are here" dot to the ARAH symbol with its time and distance, then driven by the navigation arrow (lying on the
   // road, with the ARAH chevron's notch) with a fading trail; the destination pings. The next
   // route always starts before the last one fades, so there is always one on the map.
   // Everything moves in map space and is projected each frame with the same tilt as the static map, so far things
@@ -97,6 +97,26 @@
       }
     }
 
+    /* ── The train ───────────────────────────────────────────────────────── */
+    // Four cars on the railway, back and forth, with a pause out of sight at each end
+    const rail = data.rail ? line(data.rail) : null, CARS = 4, CAR = 24, GAP = 5;
+    const cars = rail ? Array.from({ length: CARS }, () => svg.querySelector('.train-layer').appendChild(el('path', { class: 'train' }))) : [];
+    let railD = rail ? rail.total * 0.2 : 0, railDir = 1, railWait = 0;
+    function placeTrain(dt) {
+      if (!rail) return;
+      const len = CARS * (CAR + GAP);
+      if (railWait > 0) railWait -= dt; else railD += railDir * 95 * dt;
+      if (railD > rail.total || railD < -len) { railD = Math.min(rail.total, Math.max(-len, railD)); railDir = -railDir; railWait = 4; }
+      cars.forEach((car, i) => {
+        const a = railD + i * (CAR + GAP), hidden = a < 0 || a + CAR > rail.total;
+        car.style.opacity = hidden ? 0 : 0.6;
+        if (hidden) return;
+        const p = at(rail, a), m = at(rail, a + CAR / 2), q = at(rail, a + CAR);
+        car.setAttribute('d', `M${p.X.toFixed(1)} ${p.Y.toFixed(1)}L${m.X.toFixed(1)} ${m.Y.toFixed(1)}L${q.X.toFixed(1)} ${q.Y.toFixed(1)}`);
+        car.style.strokeWidth = ((1.2 + 2.2 * m.s) / k).toFixed(2);
+      });
+    }
+
     /* ── Routes ──────────────────────────────────────────────────────────── */
     const routes = (data.routes || []).map((pts, i) => ({ i, l: line(pts), busy: false }));
     // The navigation arrow, lying on the road: [forward, right] in units of its size, with the ARAH chevron's notch
@@ -107,7 +127,9 @@
       return { ux: dx / n, uz: dz / n };
     }
     function groundPath(pts) { return 'M' + pts.map((p) => `${p.X.toFixed(1)} ${p.Y.toFixed(1)}`).join('L') + 'Z'; }
-    const PIN = 'M0 0C-4 -5 -6 -8 -6 -11a6 6 0 0 1 12 0c0 3 -2 6 -6 11Z';
+    // The destination: the ARAH symbol (assets/img/arah-symbol.svg), 32 units wide; the tip of its lower chevron marks the spot
+    const SYMBOL = ['M14.6 1.2C14.7 1.2 14.8 1.2 14.8 1.3C15.7 1.7 16.1 2.8 16.6 3.6L18.3 6.4L21 10.9C21.4 11.6 22.5 13.3 22.6 13.9C22.8 14.5 22.7 15.3 22.3 15.9C22 16.5 21.4 16.9 20.7 17.1C20.3 17.2 20.1 17.2 19.7 17.1C18.4 16.9 18.1 16.1 17.5 15.1L16.3 13.3C16.1 12.9 15.8 12.3 15.6 12C15.4 11.8 15.2 11.6 14.9 11.5C14.3 11.1 13.6 11 12.9 11.2C11.9 11.5 11.5 12.2 11 13L10.3 14.3L7.1 19.8L6.2 21.5C6 21.8 5.7 22.2 5.5 22.5C5.3 22.8 5 23.1 4.6 23.3C4 23.6 3.3 23.6 2.6 23.4C2 23.1 1.4 22.6 1.2 22C0.6 20.7 1.1 20 1.7 18.9L2.6 17.4L5.7 12L9.6 5.3L10.8 3.2C11 2.8 11.2 2.4 11.5 2C12.2 1 13.5 0.7 14.6 1.2Z',
+      'M31.6 11C32.1 11.2 32.5 11.5 32.7 12C33.1 12.5 33.2 13.2 33.1 13.9C32.9 14.4 32.4 15.2 32.1 15.7L30.9 17.8L26.9 24.8L24.1 29.7C23.6 30.5 23.1 31.4 22.6 32.2C22.4 32.5 22.1 32.8 21.8 32.9C21.2 33.3 20.5 33.4 19.9 33.2C19.5 33.1 18.9 32.9 18.7 32.6C18.1 31.8 17.5 30.7 17 29.8L13.8 24.5L12.4 22.2C12.2 21.8 11.7 21.1 11.6 20.8C11.3 20.1 11.3 19.4 11.6 18.8C11.8 18.1 12.3 17.6 12.9 17.3C13.4 17.2 13.8 17.1 14.3 17.2C15.6 17.3 16 18.1 16.6 19.1L17.7 21C17.9 21.4 18.3 22 18.6 22.4C18.9 22.6 19.2 22.8 19.5 23C20.4 23.3 21.4 23.1 22.1 22.5C22.6 22.1 23.3 20.8 23.7 20.2L27 14.4L27.9 12.8C28.1 12.5 28.3 12 28.6 11.7C28.8 11.4 29.2 11.1 29.5 11C30.2 10.7 30.9 10.7 31.6 11Z'];
     let gradN = 0;
     function build(r) {
       const id = `trail-${gradN++}`;
@@ -120,7 +142,7 @@
       const glow = el('path', { class: 'trail', d, stroke: `url(#${id})` });
       const trail = el('path', { class: 'trail', d, stroke: `url(#${id})` });
       const ring = el('circle', { class: 'here-ring' }), here = el('circle', { class: 'here' });
-      const pin = el('g'); pin.append(el('path', { class: 'pin', d: PIN }), el('circle', { class: 'pin-hole', cx: 0, cy: -11, r: 2.2 }));
+      const pin = el('g'); SYMBOL.forEach((d, i) => pin.append(el('path', { class: i ? 'pin pin-down' : 'pin', d, transform: 'scale(0.62) translate(-20.4 -33.3)' })));
       const eta = el('text', { class: 'eta', 'text-anchor': 'middle' });
       const ping = el('circle', { class: 'ping' });
       const halo = el('path', { class: 'arrow-halo' }), arrow = el('path', { class: 'arrow' });
@@ -143,15 +165,15 @@
       ring.setAttribute('cx', start.X.toFixed(1)); ring.setAttribute('cy', start.Y.toFixed(1));
       ring.setAttribute('r', ((4 + 12 * pulse) / k).toFixed(2)); ring.style.strokeWidth = (1.2 / k).toFixed(2);
       ring.style.opacity = t < T.drive ? 0.7 * (1 - pulse) : 0;
-      // 2. The route draws in, turn by turn, and the pin drops at the end with the time and distance
+      // 2. The route draws in, turn by turn, and the ARAH symbol drops at the end with the time and distance
       const drawn = SL * inOut(t / T.plot);
       route.style.strokeWidth = (2 / k).toFixed(2);
       route.style.strokeDasharray = `${Math.max(drawn, 0.01).toFixed(1)} ${(SL + 10).toFixed(1)}`;
       route.style.opacity = (0.75 * smooth(0, 200, t) - 0.35 * smooth(T.drive, T.arrive, t)) * out;
       const drop = smooth(T.plot - 150, T.plot + 250, t);
       pin.setAttribute('transform', `translate(${end.X.toFixed(1)} ${(end.Y - (1 - drop) * 10 / k).toFixed(1)}) scale(${(1 / k).toFixed(3)})`);
-      pin.firstChild.style.opacity = drop * (1 - smooth(T.arrive - 100, T.arrive + 300, t));
-      eta.setAttribute('x', end.X.toFixed(1)); eta.setAttribute('y', (end.Y - 22 / k).toFixed(1));
+      pin.style.opacity = drop * (1 - smooth(T.arrive - 100, T.arrive + 300, t));
+      eta.setAttribute('x', end.X.toFixed(1)); eta.setAttribute('y', (end.Y - 27 / k).toFixed(1));
       eta.style.fontSize = (9.5 / k).toFixed(2) + 'px'; eta.style.strokeWidth = (3 / k).toFixed(2) + 'px';
       eta.style.opacity = 0.9 * smooth(T.plot, T.plot + 400, t) * out;
       // 3. Driving: the arrow follows the route, easing off the start and into the stop, with a fading trail.
@@ -212,7 +234,7 @@
 
     // Reduced motion: a still map with the traffic in place and one route, half driven
     if (still) {
-      placeTraffic(0);
+      placeTraffic(0); placeTrain(0);
       const a = start(routes[0]);
       draw(a, a.T.drive + (a.T.arrive - a.T.drive) * 0.55);
       return;
@@ -221,7 +243,7 @@
     let prev = performance.now();
     function frame(now) {
       const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-      placeTraffic(dt);
+      placeTraffic(dt); placeTrain(dt);
       active.forEach((a) => { if (draw(a, now - a.t0)) active.delete(a); });
       requestAnimationFrame(frame);
     }
@@ -340,7 +362,11 @@
   const role = () => demoForm.elements.role.value;
   const demoLabel = () => `Enter as ${LABELS[role()]}`;
 
-  document.querySelector('[data-open-demo]').addEventListener('click', () => show('demo'));
+  // Explore the demo goes straight in, with no seat to pick. The seat picker (data-view="demo") stays in the page, unused.
+  document.querySelector('[data-open-demo]').addEventListener('click', () => {
+    ARAH.session.set({ demo: true });
+    done('a demo user');
+  });
   document.querySelector('[data-back]').addEventListener('click', () => { show('signin'); fields.username.focus(); });
   demoForm.addEventListener('change', () => { demoForm.querySelector('[data-demo-label]').textContent = demoLabel(); });
 
