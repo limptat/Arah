@@ -512,7 +512,7 @@
    (.road, wide near and thin far) with lane marks (.lane) and their bridges (.deck), the railway and its truss bridge
    (.rail, .rail-ties, .truss), and the elevated expressway (.express, .median) on its cable-stayed bridge (.pylon, .cable).
    Over it, a second layer moves (login.js): a train runs on the railway (.train), traffic lights glide along the arterials and the expressway (.traffic) and,
-   one at a time, a route is drawn turn by turn from a "you are here" dot (.here) to the ARAH symbol (.pin) with its time and
+   one at a time, a route is drawn turn by turn from a "you are here" dot (.here) to a location pin holding the ARAH symbol (.pin) with its time and
    distance (.eta). Then the navigation arrow (.arrow, lying on the road, with its halo .arrow-halo) drives it with a
    fading trail (.trail), and the destination pings (.ping). */
 
@@ -541,10 +541,10 @@
 /* Water: the river and its banks, and the pond */
 .roads .river { fill: #026BE3; fill-opacity: 0.16; }
 .roads .bank { stroke: #026BE3; stroke-opacity: 0.5; stroke-width: 0.8; }
-.roads .channel { fill: #00338F; fill-opacity: 0.3; }
-[data-color-mode="light"] .roads .channel { fill: #026BE3; fill-opacity: 0.07; }
-.roads .ripple { stroke: #5AA9FF; stroke-opacity: 0.3; stroke-width: 0.7; }
-[data-color-mode="light"] .roads .ripple { stroke: #026BE3; stroke-opacity: 0.28; }
+.roads .channel { fill: #026BE3; fill-opacity: 0.04; }
+[data-color-mode="light"] .roads .channel { fill: #026BE3; fill-opacity: 0.03; }
+.roads .ripple { stroke: #026BE3; stroke-opacity: 0.3; stroke-width: 0.6; }
+[data-color-mode="light"] .roads .ripple { stroke: #026BE3; stroke-opacity: 0.16; }
 .roads .pond { fill: #026BE3; fill-opacity: 0.2; }
 [data-color-mode="light"] .roads .river { fill-opacity: 0.1; }
 [data-color-mode="light"] .roads .pond { fill-opacity: 0.12; }
@@ -553,23 +553,23 @@
 .roads .dot { fill: var(--roads-line); fill-opacity: 0.24; }
 .roads .park-path { stroke-opacity: 0.2; stroke-width: 0.7; stroke-dasharray: 2 3; }
 /* The ground: a faint tint on some districts, garden squares, and the light of the main roads on it */
-.roads .land { fill: var(--roads-line); fill-opacity: 0.018; }
-.roads .green { fill: var(--color-aqua); fill-opacity: 0.07; stroke: var(--color-aqua); stroke-opacity: 0.16; stroke-width: 0.6; }
-.roads .glow { stroke: #026BE3; stroke-opacity: 0.09; stroke-width: 13; }
-[data-color-mode="light"] .roads .glow { stroke-opacity: 0.05; }
+.roads .land { fill: var(--roads-line); fill-opacity: 0.01; }
+.roads .green { fill: var(--roads-line); fill-opacity: 0.025; stroke-opacity: 0.12; stroke-width: 0.6; }
+.roads .glow { stroke: #026BE3; stroke-opacity: 0.03; stroke-width: 11; }
+[data-color-mode="light"] .roads .glow { stroke-opacity: 0.015; }
 /* The hill: contour lines raised off the ground. Trees: dots, larger near you */
-.roads .contour { stroke: var(--color-aqua); stroke-opacity: 0.3; stroke-width: 0.7; }
-.roads .tree { stroke: var(--color-aqua); stroke-opacity: 0.34; stroke-width: 3; }
-.roads .tree-far { stroke-opacity: 0.3; stroke-width: 1.9; }
+.roads .contour { stroke-opacity: 0.13; stroke-width: 0.7; }
+.roads .tree { stroke-opacity: 0.17; stroke-width: 2.6; }
+.roads .tree-far { stroke-opacity: 0.15; stroke-width: 1.7; }
 /* Buildings with height: walls in shade, roofs catching the light, lit floors on the towers. Landmarks share them */
-.roads .wall { fill: color-mix(in srgb, var(--roads-line) 5%, var(--color-abyss)); stroke-opacity: 0.12; stroke-width: 0.5; }
-.roads .roof { fill: color-mix(in srgb, var(--roads-line) 12%, var(--color-abyss)); stroke-opacity: 0.2; stroke-width: 0.5; }
-[data-color-mode="light"] .roads .wall { fill: color-mix(in srgb, #00338F 13%, #EFF4F8); }
-[data-color-mode="light"] .roads .roof { fill: #FBFDFF; stroke-opacity: 0.22; }
-.roads .lit { stroke: var(--roads-accent); stroke-opacity: 0.5; stroke-width: 0.9; stroke-linecap: butt; }
-.roads .roof-line { stroke-opacity: 0.4; stroke-width: 0.7; }
-.roads .pitch { stroke: var(--color-aqua); stroke-opacity: 0.55; stroke-width: 0.8; }
-.roads .station { fill: color-mix(in srgb, var(--roads-line) 12%, var(--color-abyss)); stroke-opacity: 0.4; stroke-width: 0.7; }
+.roads .wall { fill: color-mix(in srgb, var(--roads-line) 2%, var(--color-abyss)); stroke-opacity: 0.09; stroke-width: 0.5; }
+.roads .roof { fill: color-mix(in srgb, var(--roads-line) 5.5%, var(--color-abyss)); stroke-opacity: 0.11; stroke-width: 0.5; }
+[data-color-mode="light"] .roads .wall { fill: color-mix(in srgb, #00338F 8%, #EFF4F8); }
+[data-color-mode="light"] .roads .roof { fill: color-mix(in srgb, #00338F 3.5%, #EFF4F8); stroke-opacity: 0.1; }
+.roads .lit { stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: butt; }
+.roads .roof-line { stroke-opacity: 0.28; stroke-width: 0.7; }
+.roads .pitch { stroke-opacity: 0.3; stroke-width: 0.8; }
+.roads .station { fill: color-mix(in srgb, var(--roads-line) 5.5%, var(--color-abyss)); stroke-opacity: 0.3; stroke-width: 0.7; }
 /* Streets by class: hairlines for minor streets; the arterials with their width, filled with the
    ground so they cross the water as bridges, with a dashed centre line near you */
 .roads .minor { stroke-opacity: 0.16; stroke-width: 0.8; }
@@ -579,7 +579,7 @@
 [data-color-mode="light"] .roads .minor { stroke-opacity: 0.15; }
 [data-color-mode="light"] .roads .road { stroke-opacity: 0.28; }
 /* Zebra crossings where main roads meet */
-.roads .zebra { stroke-opacity: 0.42; stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 1.2 1.3; }
+.roads .zebra { stroke-opacity: 0.28; stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 1.2 1.3; }
 /* The railway: rails and ties, and a truss over the river */
 .roads .rail { stroke-opacity: 0.3; stroke-width: 0.8; }
 .roads .rail-ties { stroke-opacity: 0.22; stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 0.8 3; }
@@ -603,14 +603,16 @@
 /* The train, on the railway */
 .roads-live .train { fill: none; stroke: var(--roads-line); stroke-linejoin: round; stroke-linecap: round; }
 
-/* A route (login.js): the line, the start dot and its pulse, the symbol, the time and distance, the arrow and its trail, the ping */
+/* A route (login.js): the line, the start dot and its pulse, the pin, the time and distance, the arrow and its trail, the ping */
 .roads-live .route { fill: none; stroke: var(--roads-accent); stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
 .roads-live .here { fill: var(--roads-accent); stroke: var(--color-abyss); opacity: 0; }
 .roads-live .here-ring { fill: none; stroke: var(--roads-accent); opacity: 0; }
-.roads-live .pin { fill: #F7F7F7; stroke: var(--color-abyss); stroke-width: 3; paint-order: stroke; stroke-linejoin: round; }   /* the ARAH symbol, reversed at night */
+.roads-live .pin { fill: var(--roads-accent); stroke: var(--color-abyss); stroke-width: 2; paint-order: stroke; }   /* the location pin, with the ARAH symbol in its window */
+.roads-live .pin-hole { fill: var(--color-abyss); }
+.roads-live .pin-up { fill: #F7F7F7; }
 .roads-live .pin-down { fill: #00CCFF; }
-[data-color-mode="light"] .roads-live .pin { fill: #026BE3; }
-[data-color-mode="light"] .roads-live .pin-down { fill: #00CCFF; }
+[data-color-mode="light"] .roads-live .pin-hole { fill: #FFFFFF; }
+[data-color-mode="light"] .roads-live .pin-up { fill: #026BE3; }
 .roads-live .eta { fill: var(--roads-accent); font-size: 9.5px; letter-spacing: 0.06em; opacity: 0;
   paint-order: stroke; stroke: var(--color-abyss); stroke-width: 3px; stroke-linejoin: round; }   /* a halo in the page colour, as on a map */
 .roads-live .trail { fill: none; stroke-linecap: round; opacity: 0; }
