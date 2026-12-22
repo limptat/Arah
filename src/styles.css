@@ -505,13 +505,16 @@
 .live-dot.text-ok:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: var(--color-ok-mark); }
 
 /* ── Login: the city behind the brand panel ─────────────────────────────────
-   ARAH's brand moment: an original city at night, its street map seen in a gentle navigation tilt, quiet and exact.
-   One viewBox (0 0 1000 1000), sliced to fill the panel; the map recedes to a horizon and fades into it (.roads-fog).
-   Minor streets are the faintest hairlines (.minor), avenues a step brighter (.avenue), the expressway a double line
-   (.express, .express-core), the river a Sea Blue band (.river) and the parks a fine dot screen (.park).
-   Over it, a second layer moves (login.js): traffic lights glide along the avenues (.traffic) and, one at a time,
-   a route is drawn turn by turn from a "you are here" dot (.here) to a pin (.pin) with its time and distance (.eta).
-   Then the ARAH chevron (.arrow) drives it with a fading trail (.trail), and the destination pings (.ping). */
+   ARAH's brand moment: an original city at night (not a real place), its map seen in a navigation tilt, quiet and exact.
+   One viewBox (0 0 1000 1000), sliced to fill the panel; the map reaches the top and dims with distance (.roads-fog).
+   Back to front: the river and its banks (.river, .bank), a park with a pond and paths (.park, .pond, .park-path),
+   building footprints (.foot), minor streets and cul-de-sacs (.minor, .bulb), the arterials drawn with their real width
+   (.road, wide near and thin far) with lane marks (.lane) and their bridges (.deck), the railway and its truss bridge
+   (.rail, .rail-ties, .truss), and the elevated expressway (.express, .median) on its cable-stayed bridge (.pylon, .cable).
+   Over it, a second layer moves (login.js): traffic lights glide along the arterials and the expressway (.traffic) and,
+   one at a time, a route is drawn turn by turn from a "you are here" dot (.here) to a pin (.pin) with its time and
+   distance (.eta). Then the navigation arrow (.arrow, lying on the road, with its halo .arrow-halo) drives it with a
+   fading trail (.trail), the destination pings (.ping) and buildings rise there (.bldg). */
 
 /* The panel: the page ground, a little deeper at night so the map and the entry panel part clearly */
 .roads-panel:not([data-color-mode="light"] *) { --color-abyss: #040C17; }
@@ -520,12 +523,12 @@
 /* Light over the city: a Sea Blue haze on the horizon, Signature Blue rising from the street */
 .roads-glow {
   background:
-    radial-gradient(70% 22% at 55% 25%, rgb(2 107 227 / 0.2), transparent 75%),
+    radial-gradient(80% 26% at 55% 0%, rgb(2 107 227 / 0.22), transparent 75%),
     radial-gradient(90% 50% at 0% 110%, rgb(0 51 143 / 0.3), transparent 70%);
 }
 [data-color-mode="light"] .roads-glow {
   background:
-    radial-gradient(70% 22% at 55% 25%, rgb(2 107 227 / 0.09), transparent 75%),
+    radial-gradient(80% 26% at 55% 0%, rgb(2 107 227 / 0.08), transparent 75%),
     radial-gradient(90% 50% at 0% 110%, rgb(0 51 143 / 0.06), transparent 70%);
 }
 
@@ -533,26 +536,44 @@
 .roads, .roads-live { --roads-line: var(--color-ice); --roads-accent: var(--color-electric); --roads-glow: #026BE3; font-family: var(--font-mono); }
 [data-color-mode="light"] :is(.roads, .roads-live) { --roads-line: #00338F; --roads-accent: #026BE3; --roads-glow: rgb(2 107 227 / 0.45); }
 /* Hairlines stay the same width at any panel size; the moving parts get theirs from login.js, in screen pixels */
-.roads :is(.minor, .avenue, .express, .express-core) { vector-effect: non-scaling-stroke; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.roads :where(.city path) { vector-effect: non-scaling-stroke; fill: none; stroke: var(--roads-line); stroke-linejoin: round; stroke-linecap: round; stroke-width: 0; }
 
-/* Streets by class: the faintest for minor streets, brighter for avenues, a double line for the expressway */
-.roads .minor { stroke: var(--roads-line); stroke-opacity: 0.13; stroke-width: 0.8; }
-.roads .avenue { stroke: var(--roads-line); stroke-opacity: 0.33; stroke-width: 1.1; }
-.roads .express { stroke: var(--roads-line); stroke-opacity: 0.42; stroke-width: 3.4; }
-.roads .express-core { stroke: var(--color-abyss); stroke-width: 1.4; }
-[data-color-mode="light"] .roads .minor { stroke-opacity: 0.13; }
-[data-color-mode="light"] .roads .avenue { stroke-opacity: 0.26; }
-[data-color-mode="light"] .roads .express { stroke-opacity: 0.34; }
-/* The river and the parks */
+/* Water: the river and its banks, and the pond */
 .roads .river { fill: #026BE3; fill-opacity: 0.16; }
+.roads .bank { stroke: #026BE3; stroke-opacity: 0.5; stroke-width: 0.8; }
+.roads .pond { fill: #026BE3; fill-opacity: 0.2; }
 [data-color-mode="light"] .roads .river { fill-opacity: 0.1; }
+[data-color-mode="light"] .roads .pond { fill-opacity: 0.12; }
+/* The park: a fine dot screen, with its paths dashed */
 .roads .park { fill: url(#roads-dots); }
 .roads .dot { fill: var(--roads-line); fill-opacity: 0.24; }
+.roads .park-path { stroke-opacity: 0.2; stroke-width: 0.7; stroke-dasharray: 2 3; }
+/* Building footprints, the faintest layer */
+.roads .foot { fill: var(--roads-line); fill-opacity: 0.045; stroke-opacity: 0.1; stroke-width: 0.5; }
+[data-color-mode="light"] .roads .foot { fill-opacity: 0.04; stroke-opacity: 0.09; }
+/* Streets by class: hairlines for minor streets and cul-de-sacs; the arterials with their width, filled with the
+   ground so they cross the water as bridges, with a dashed centre line near you */
+.roads :is(.minor, .bulb) { stroke-opacity: 0.16; stroke-width: 0.8; }
+.roads .road { fill: var(--color-abyss); stroke-opacity: 0.34; stroke-width: 0.9; }
+.roads .deck { fill: var(--color-abyss); stroke-opacity: 0.62; stroke-width: 1.1; }
+.roads .lane { stroke-opacity: 0.16; stroke-width: 0.7; stroke-dasharray: 3 4; }
+[data-color-mode="light"] .roads :is(.minor, .bulb) { stroke-opacity: 0.15; }
+[data-color-mode="light"] .roads .road { stroke-opacity: 0.28; }
+/* The railway: rails and ties, and a truss over the river */
+.roads .rail { stroke-opacity: 0.3; stroke-width: 0.8; }
+.roads .rail-ties { stroke-opacity: 0.22; stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 0.8 3; }
+.roads .truss { stroke-opacity: 0.45; stroke-width: 0.7; }
+/* The expressway, over everything, with its median, and the pylons and cables of its bridge */
+.roads .express { fill: var(--color-abyss); stroke-opacity: 0.5; stroke-width: 1; }
+.roads .median { stroke-opacity: 0.28; stroke-width: 0.7; }
+.roads .pylon { stroke-opacity: 0.75; stroke-width: 1.6; }
+.roads .cable { stroke-opacity: 0.32; stroke-width: 0.5; }
+[data-color-mode="light"] .roads .express { stroke-opacity: 0.42; }
 /* The map draws in from the street to the horizon on load */
 .roads .city { animation: roads-in 1.2s ease-out both; }
 @keyframes roads-in { from { opacity: 0; transform: translateY(14px); } }
 
-/* Traffic: small lights on the avenues and the expressway, in the neutral line colour; login.js sets size and fade by distance */
+/* Traffic: small lights on the arterials and the expressway, in the neutral line colour; login.js sets size and fade by distance */
 .roads-live .traffic { fill: var(--roads-line); }
 
 /* A route (login.js): the line, the start dot and its pulse, the pin, the time and distance, the arrow and its trail, the ping */
@@ -566,8 +587,17 @@
 .roads-live .trail { fill: none; stroke-linecap: round; opacity: 0; }
 .roads-live .trail-grad stop { stop-color: var(--color-electric); }
 [data-color-mode="light"] .roads-live .trail-grad stop { stop-color: #026BE3; }
-.roads-live .arrow { fill: none; stroke: var(--roads-accent); stroke-linecap: round; stroke-linejoin: round; opacity: 0; filter: drop-shadow(0 0 4px var(--roads-glow)); }
+.roads-live .arrow { fill: var(--roads-accent); stroke: #fff; stroke-linejoin: round; opacity: 0;
+  filter: drop-shadow(0 0 5px var(--roads-glow)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55)); }
+.roads-live .arrow-halo { fill: var(--roads-accent); fill-opacity: 0.14; stroke: var(--roads-accent); stroke-opacity: 0.45; opacity: 0; }
 .roads-live .ping { fill: none; stroke: var(--roads-accent); opacity: 0; }
+
+/* Buildings that rise at the destination on arrival (login.js): outlines in the line colour, the destination in the route colour */
+.roads-live .bldg { fill: var(--color-abyss); fill-opacity: 0.85; stroke: var(--roads-line); stroke-opacity: 0.55; stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.roads-live .bldg-win { fill: none; stroke: var(--roads-line); stroke-opacity: 0.3; stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.roads-live .bldg-dest :is(.bldg, .bldg-win) { stroke: var(--roads-accent); }
+.roads-live .bldg-dest .bldg { stroke-opacity: 0.9; filter: drop-shadow(0 0 3px var(--roads-glow)); }
+.roads-live .bldg-dest .bldg-win { stroke-opacity: 0.5; }
 
 /* In the short header on phones a label can sit on the top edge: show labels only beside the form (lg and up). */
 @media (max-width: 1023.98px) { .roads-live .eta { display: none; } }
