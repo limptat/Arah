@@ -1,0 +1,13 @@
+{
+  "name": "arah-prototype",
+  "private": true,
+  "description": "Arah UI prototype — HTML + Tailwind CSS v4",
+  "scripts": {
+    "build": "tailwindcss -i src/styles.css -o assets/css/arah.css --minify",
+    "dev": "tailwindcss -i src/styles.css -o assets/css/arah.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.0",
+    "tailwindcss": "^4.3.0"
+  }
+}
