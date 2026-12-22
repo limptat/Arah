@@ -578,6 +578,8 @@
 .roads .lane { stroke-opacity: 0.16; stroke-width: 0.7; stroke-dasharray: 3 4; }
 [data-color-mode="light"] .roads .minor { stroke-opacity: 0.15; }
 [data-color-mode="light"] .roads .road { stroke-opacity: 0.28; }
+/* The harbour's quay cranes (its bay is .river, its stacks and sheds are .wall and .roof) */
+.roads .crane { stroke-opacity: 0.42; stroke-width: 0.8; }
 /* Zebra crossings where main roads meet */
 .roads .zebra { stroke-opacity: 0.28; stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 1.2 1.3; }
 /* The railway: rails and ties, and a truss over the river */
@@ -602,6 +604,15 @@
 
 /* The train, on the railway */
 .roads-live .train { fill: none; stroke: var(--roads-line); stroke-linejoin: round; stroke-linecap: round; }
+
+/* The harbour: ships and the ferry, built from boxes in map space (login.js), with a wake */
+.roads-live :is(.hull, .deck-side, .deck-top) { stroke: var(--roads-line); stroke-opacity: 0.4; stroke-width: 0.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.roads-live .hull { fill: color-mix(in srgb, var(--roads-line) 16%, var(--color-abyss)); }
+.roads-live .deck-side { fill: color-mix(in srgb, var(--roads-line) 10%, var(--color-abyss)); }
+.roads-live .deck-top { fill: color-mix(in srgb, var(--roads-line) 24%, var(--color-abyss)); }
+[data-color-mode="light"] .roads-live .deck-top { fill: #FBFDFF; }
+.roads-live .ferry .hull { fill: #026BE3; }
+.roads-live .wake { fill: none; stroke: var(--roads-line); stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 
 /* A route (login.js): the line, the start dot and its pulse, the pin, the time and distance, the arrow and its trail, the ping */
 .roads-live .route { fill: none; stroke: var(--roads-accent); stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
