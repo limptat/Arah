@@ -119,6 +119,13 @@ Shared component classes (the same set as Smart GeoRisk and AIROV): `btn` (`btn-
 `mode-switch` (`mode-switch-compact`), `logo-for-dark`, `logo-for-light`, `user-chip`, `menu`, `menu-item`.
 Ready for the workspace: `page-eyebrow`, `page-title`, `page-lede`, `state-mark`, `pill-sm`, `pill-info`, `pill-unknown`, `panel-head`, `tbl`, `callout` (`callout-info`, `callout-warn`, `callout-alert`, `callout-ok`), `chip`, `count`, `kv`, `stat-strip` (`stat`, `stat-value`, `stat-note`), `note` (`note-label`), `link`, `badge-dot`, `empty`, `drawer`, and tooltips on any element with `data-tip` (`data-tip-left`, `data-tip-up`, `data-tip-center`).
 
+## Browsers and devices
+
+Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet), WebKit (Safari, and every browser on iPhone) and Gecko (Firefox), from a 320 px phone to a 2560 px screen, upright and on its side. The oldest versions that work are the ones Tailwind CSS v4 supports: Chrome and Edge 111, Safari 16.4 (iPhone and iPad on iOS 16.4) and Firefox 128.
+
+- **Touch screens** (`@media (pointer: coarse)`, at the end of `src/styles.css`): text fields are 16 px, so Safari doesn't zoom the page in when one is tapped, and small text links, switches and anything with the class `tap` take a finger-sized tap without looking any bigger.
+- Each page's `format-detection` meta tag stops phones turning IDs and coordinates into phone links.
+
 ## Moving to Angular
 
 1. Create the app (`ng new`). Add Tailwind v4 (`npm i tailwindcss @tailwindcss/postcss`), then copy `src/styles.css` into the app's `src/styles.css`.
