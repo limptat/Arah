@@ -508,7 +508,7 @@
    ARAH's brand moment: an original city at night (not a real place), its map seen in a navigation tilt, quiet and exact.
    One viewBox (0 0 1000 1000), sliced to fill the panel; the map reaches the top and dims with distance (.roads-fog).
    Back to front: the river and its banks (.river, .bank), a park with a pond and paths (.park, .pond, .park-path),
-   building footprints (.foot), minor streets and cul-de-sacs (.minor, .bulb), the arterials drawn with their real width
+   building footprints (.foot), minor streets (.minor), the arterials drawn with their real width
    (.road, wide near and thin far) with lane marks (.lane) and their bridges (.deck), the railway and its truss bridge
    (.rail, .rail-ties, .truss), and the elevated expressway (.express, .median) on its cable-stayed bridge (.pylon, .cable).
    Over it, a second layer moves (login.js): traffic lights glide along the arterials and the expressway (.traffic) and,
@@ -551,13 +551,13 @@
 /* Building footprints, the faintest layer */
 .roads .foot { fill: var(--roads-line); fill-opacity: 0.045; stroke-opacity: 0.1; stroke-width: 0.5; }
 [data-color-mode="light"] .roads .foot { fill-opacity: 0.04; stroke-opacity: 0.09; }
-/* Streets by class: hairlines for minor streets and cul-de-sacs; the arterials with their width, filled with the
+/* Streets by class: hairlines for minor streets; the arterials with their width, filled with the
    ground so they cross the water as bridges, with a dashed centre line near you */
-.roads :is(.minor, .bulb) { stroke-opacity: 0.16; stroke-width: 0.8; }
+.roads .minor { stroke-opacity: 0.16; stroke-width: 0.8; }
 .roads .road { fill: var(--color-abyss); stroke-opacity: 0.34; stroke-width: 0.9; }
 .roads .deck { fill: var(--color-abyss); stroke-opacity: 0.62; stroke-width: 1.1; }
 .roads .lane { stroke-opacity: 0.16; stroke-width: 0.7; stroke-dasharray: 3 4; }
-[data-color-mode="light"] .roads :is(.minor, .bulb) { stroke-opacity: 0.15; }
+[data-color-mode="light"] .roads .minor { stroke-opacity: 0.15; }
 [data-color-mode="light"] .roads .road { stroke-opacity: 0.28; }
 /* The railway: rails and ties, and a truss over the river */
 .roads .rail { stroke-opacity: 0.3; stroke-width: 0.8; }
