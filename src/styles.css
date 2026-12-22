@@ -506,7 +506,7 @@
 
 /* ── Login: the city behind the brand panel ─────────────────────────────────
    ARAH's brand moment: an original city at night (not a real place), its map seen in a navigation tilt, quiet and exact.
-   One viewBox (0 0 1000 1000), sliced to fill the panel; the map reaches the top and dims with distance (.roads-fog).
+   One viewBox (0 0 1000 1000), filling the panel from the top (a wide panel crops the bottom); the map reaches the top and dims with distance (.roads-fog).
    Back to front: the river and its banks (.river, .bank), a park with a pond and paths (.park, .pond, .park-path),
    a hill in contour lines (.contour), trees (.tree), buildings with height (.wall, .roof, .lit), minor streets (.minor), the arterials drawn with their real width
    (.road, wide near and thin far) with lane marks (.lane) and their bridges (.deck), the railway and its truss bridge

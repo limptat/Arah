@@ -296,10 +296,22 @@
       active.add(a);
       return a;
     }
+    // Routes that are whole on this screen: inside the panel and above the headline (a wide panel shows the upper part of the map)
+    const panel = svg.closest('.roads-panel'), headline = [...panel.querySelectorAll('p, h2, h1')].find((e) => /Every turn/.test(e.textContent));
+    function fitting() {
+      const s = svg.getBoundingClientRect(), q = panel.getBoundingClientRect(), hb = headline?.getBoundingClientRect();
+      const left = s.left + (s.width - 1000 * k) / 2, top = s.top + (s.height - 1000 * k) / 2;
+      const floor = hb && hb.height ? hb.top - 14 : q.bottom - 4, side = q.width < 640 ? 8 : 48;
+      const ok = routes.filter((r) => r.l.P.every((p) => {
+        const X = left + p.X * k, Y = top + p.Y * k;
+        return X > q.left + side && X < q.right - side && Y > q.top + 8 && Y < floor;
+      }));
+      return ok.length > 2 ? ok : routes;
+    }
     function launch(first) {
       if (!document.hidden && measure()) {
-        const pool = routes.filter((r) => !r.busy && r.i !== last);
-        const r = first ? routes[0] : pool[Math.floor(Math.random() * pool.length)];
+        const pool = fitting().filter((r) => !r.busy && r.i !== last);
+        const r = pool[Math.floor(Math.random() * pool.length)];
         if (r && active.size < 2) start(r);
       }
       setTimeout(launch, 5200 + Math.random() * 1400);
@@ -308,7 +320,7 @@
     // Reduced motion: a still map with the traffic in place and one route, half driven
     if (still) {
       placeTraffic(0); placeTrain(0); placeFleet(0);
-      const a = start(routes[0]);
+      const a = start(fitting()[0]);
       draw(a, a.T.drive + (a.T.arrive - a.T.drive) * 0.55);
       return;
     }
