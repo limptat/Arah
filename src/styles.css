@@ -514,7 +514,7 @@
    Over it, a second layer moves (login.js): traffic lights glide along the arterials and the expressway (.traffic) and,
    one at a time, a route is drawn turn by turn from a "you are here" dot (.here) to a pin (.pin) with its time and
    distance (.eta). Then the navigation arrow (.arrow, lying on the road, with its halo .arrow-halo) drives it with a
-   fading trail (.trail), the destination pings (.ping) and buildings rise there (.bldg). */
+   fading trail (.trail), and the destination pings (.ping). */
 
 /* The panel: the page ground, a little deeper at night so the map and the entry panel part clearly */
 .roads-panel:not([data-color-mode="light"] *) { --color-abyss: #040C17; }
@@ -591,13 +591,6 @@
   filter: drop-shadow(0 0 5px var(--roads-glow)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55)); }
 .roads-live .arrow-halo { fill: var(--roads-accent); fill-opacity: 0.14; stroke: var(--roads-accent); stroke-opacity: 0.45; opacity: 0; }
 .roads-live .ping { fill: none; stroke: var(--roads-accent); opacity: 0; }
-
-/* Buildings that rise at the destination on arrival (login.js): outlines in the line colour, the destination in the route colour */
-.roads-live .bldg { fill: var(--color-abyss); fill-opacity: 0.85; stroke: var(--roads-line); stroke-opacity: 0.55; stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.roads-live .bldg-win { fill: none; stroke: var(--roads-line); stroke-opacity: 0.3; stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.roads-live .bldg-dest :is(.bldg, .bldg-win) { stroke: var(--roads-accent); }
-.roads-live .bldg-dest .bldg { stroke-opacity: 0.9; filter: drop-shadow(0 0 3px var(--roads-glow)); }
-.roads-live .bldg-dest .bldg-win { stroke-opacity: 0.5; }
 
 /* In the short header on phones a label can sit on the top edge: show labels only beside the form (lg and up). */
 @media (max-width: 1023.98px) { .roads-live .eta { display: none; } }

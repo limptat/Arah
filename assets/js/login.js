@@ -16,7 +16,7 @@
 (() => {
   // The city: traffic lights glide along the arterials and the expressway, and one route after another is drawn turn by
   // turn from a "you are here" dot to a pin with its time and distance, then driven by the navigation arrow (lying on the
-  // road, with the ARAH chevron's notch) with a fading trail; the destination pings and buildings rise there. The next
+  // road, with the ARAH chevron's notch) with a fading trail; the destination pings. The next
   // route always starts before the last one fades, so there is always one on the map.
   // Everything moves in map space and is projected each frame with the same tilt as the static map, so far things
   // move slower and look smaller. Angular: a small directive on <app-city>, started in afterNextRender.
@@ -108,17 +108,6 @@
     }
     function groundPath(pts) { return 'M' + pts.map((p) => `${p.X.toFixed(1)} ${p.Y.toFixed(1)}`).join('L') + 'Z'; }
     const PIN = 'M0 0C-4 -5 -6 -8 -6 -11a6 6 0 0 1 12 0c0 3 -2 6 -6 11Z';
-    // Buildings that rise at the destination on arrival: [outline, windows], base on y 0, in screen px.
-    // Each route picks three different ones; the middle one (the destination) is drawn in the route colour.
-    const BUILDINGS = [
-      ['M-6 0V-30H6V0Z', 'M-3 -26V-4M0 -26V-4M3 -26V-4'],                        // glass tower
-      ['M-9 0V-16H-5V-24H5V-16H9V0Z', 'M-9 -8H9M-5 -16H5M-2 -24V-28'],              // setback block with a mast
-      ['M-8 0V-10L0 -17L8 -10V0Z', 'M-2 0V-5H2V0M-5 -8H-3M3 -8H5'],               // gabled house
-      ['M-8 0V-12H-6A6 6 0 0 1 6 -12H8V0Z', 'M-8 -12H8M0 -18V-22M-3 0V-5H3V0'],  // domed hall
-      ['M-5 0V-24L0 -36L5 -24V0Z', 'M-5 -12H5M-5 -18H5M-5 -6H5'],                 // spire tower
-      ['M-11 0V-12H11V0Z', 'M-7 -8H-3M3 -8H7M-7 -4H-3M3 -4H7'],                   // low shophouse row
-      ['M-7 0V-22L7 -27V0Z', 'M-4 -20V-3M0 -21V-3M4 -23V-3'],                     // slanted-roof office
-    ];
     let gradN = 0;
     function build(r) {
       const id = `trail-${gradN++}`;
@@ -135,18 +124,9 @@
       const eta = el('text', { class: 'eta', 'text-anchor': 'middle' });
       const ping = el('circle', { class: 'ping' });
       const halo = el('path', { class: 'arrow-halo' }), arrow = el('path', { class: 'arrow' });
-      const picks = BUILDINGS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
-      const blds = el('g');
-      const towers = [[-22, -4], [21, -3], [0, 0]].map(([dx, dy], i) => {
-        const b = el('g', { class: i === 2 ? 'bldg-set bldg-dest' : 'bldg-set' });
-        b.append(el('path', { class: 'bldg', d: picks[i][0] }), el('path', { class: 'bldg-win', d: picks[i][1] }));
-        b.style.opacity = 0;
-        blds.appendChild(b);
-        return { b, dx, dy, i };
-      });
-      g.append(route, glow, trail, ring, here, ping, blds, pin, eta, halo, arrow);
+      g.append(route, glow, trail, ring, here, ping, pin, eta, halo, arrow);
       routesLayer.appendChild(g);
-      return { g, grad, route, glow, trail, ring, here, pin, eta, ping, halo, arrow, towers };
+      return { g, grad, route, glow, trail, ring, here, pin, eta, ping, halo, arrow };
     }
 
     // One route, frame by frame. t in ms from its start.
@@ -154,7 +134,7 @@
       const { r, parts, T } = a, l = r.l, SL = l.stotal;
       const { route, glow, trail, ring, here, pin, eta, ping, halo, arrow, grad } = parts;
       const start = at(l, 0), end = at(l, l.total);
-      const out = 1 - smooth(T.arrive + 500, T.arrive + 1500, t);
+      const out = 1 - smooth(T.arrive + 500, T.end, t);
       // 1. You are here: the start dot, with a slow pulse while the route draws
       here.setAttribute('cx', start.X.toFixed(1)); here.setAttribute('cy', start.Y.toFixed(1));
       here.setAttribute('r', (3.4 / k).toFixed(2)); here.style.strokeWidth = (1.5 / k).toFixed(2);
@@ -205,15 +185,6 @@
       ping.setAttribute('r', ((4 + 22 * (1 - (1 - v) ** 2)) / k).toFixed(2));
       ping.style.strokeWidth = (1.4 / k).toFixed(2);
       ping.style.opacity = t > T.arrive - 100 ? 0.9 * (1 - v) : 0;
-      // 5. Buildings rise at the destination as the arrow arrives (the destination first, then its neighbours),
-      // and fade out as the city moves on to the next route
-      const sc = (0.75 + 0.5 * end.s) / k, gone = 1 - smooth(T.arrive + 1700, T.end - 150, t);
-      for (const { b, dx, dy, i } of parts.towers) {
-        const d0 = T.arrive - 150 + (i === 2 ? 0 : 180 + i * 140);
-        const rise = smooth(d0, d0 + 520, t);
-        b.setAttribute('transform', `translate(${(end.X + dx * sc).toFixed(1)} ${(end.Y + dy * sc).toFixed(1)}) scale(${sc.toFixed(3)} ${(sc * Math.max(rise, 0.001)).toFixed(3)})`);
-        b.style.opacity = (rise * gone).toFixed(2);
-      }
       if (t >= T.end) { parts.g.remove(); parts.grad.remove(); r.busy = false; return true; }
       return false;
     }
@@ -223,7 +194,7 @@
     function start(r, t0 = performance.now()) {
       r.busy = true; last = r.i;
       const L = r.l.total;
-      const plot = 800 + L * 0.7, drive = plot + 450, arrive = drive + 2400 + L * 2.6, end = arrive + 2600;
+      const plot = 800 + L * 0.7, drive = plot + 450, arrive = drive + 2400 + L * 2.6, end = arrive + 1500;
       const a = { r, parts: build(r), T: { plot, drive, arrive, end }, t0 };
       const km = (L * M) / 1000, min = Math.max(1, Math.round((km / 28) * 60));   // M metres per map unit, at 28 km/h in town
       a.parts.eta.textContent = `${min} min · ${km.toFixed(1)} km`;
