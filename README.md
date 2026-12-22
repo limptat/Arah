@@ -17,7 +17,7 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 | `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo**, which goes straight in with no seat to pick. Signing in shows *You're signed in* (the workspace isn't built yet), with *Sign out*. The brand panel is **the city**. |
 
 **Things to try**
-- Switch between light and dark with the sun and moon buttons. The choice stays on every page and in every open tab, and goes along to ASH, the other products and the Design Docs.
+- Switch between light and dark with the sun and moon buttons. The login page always opens in dark, also when you come from the ASH website in light mode. A switch made there holds in that tab.
 - Watch the brand panel. The street map draws in, traffic lights glide along the main roads and the expressway, and one after another a route is drawn turn by turn from a *you are here* dot to a location pin with its time and distance. Then the navigation arrow drives it with a fading trail, and the destination pings.
 - Sign in with any username and the password `wrong` to see the error. Leave a field empty to see its message. Turn on Caps Lock in the password field.
 - Choose **Explore the demo** to go straight in.
@@ -25,7 +25,7 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 
 **Prototype-only behaviour** (remove or replace for production)
 - Any username and password sign in, except the password `wrong`. Signing in, or entering the demo, shows *You're signed in* in the entry panel instead of opening the workspace (`done()` in `login.js`; later `home.html`).
-- The session (`sessionStorage`, `arah.session`) holds the username, or that it is the demo. The colour mode is kept on this device (`localStorage`, `arah.colorMode`).
+- The session (`sessionStorage`, `arah.session`) holds the username, or that it is the demo. The colour mode chosen on the login page is kept in the same way, for that tab.
 - The city is an original street network, not a real place: generated once and drawn as a still picture. Ring roads and radial roads divide it into districts, and each district has its own street pattern (city grid, long residential blocks, old town, suburbs with curving streets, industrial blocks). Every road connects: there are no dead ends, a road follows each bank of the river and circles the park, and the only ends are at the edge of the picture. The routes are real shortest paths along its streets; times assume 28 km/h in town, with 1 map unit ≈ 1.67 m.
 
 **Assumptions to confirm**
@@ -90,7 +90,7 @@ The token names describe a role, so in light mode `ice` is the dark text colour 
 
 ## Light and dark mode
 
-- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Dark is the default. The choice is saved on the device (`localStorage`: `ash-family.colorMode`, shared with ASH, the other products and the Design Docs, and `arah.colorMode`), and every link takes it along (`login.html#dark`), so it also stays where storage is not shared or is blocked. A script that opens a page does the same with `ARAH.colorMode.carry(url)`.
+- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Dark is the default. The platform keeps a mode of its own, apart from the ASH website: every page has `data-own-mode` on `<html>`. The login page (and `index.html`, which leads to it) has `data-own-mode="dark"`: it always opens in dark, whatever mode the website is in, and a switch made there holds in that tab (`sessionStorage`). On the pages after it, the choice is saved on the device (`localStorage`: `arah.colorMode.platform`), and every link takes it along (`home.html#dark`), so it also stays where storage is blocked. A script that opens a page does the same with `ARAH.colorMode.carry(url)`.
 - The tokens above are swapped under that attribute, so existing `bg-*`, `text-*` and `border-*` classes follow the mode on their own.
 - `data-color-mode="dark"` on any element keeps it dark in light mode.
 - For a one-off light-mode tweak, use the `light:` variant, e.g. `light:bg-sea/[0.07]`.
