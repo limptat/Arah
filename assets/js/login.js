@@ -306,15 +306,16 @@
         const X = left + p.X * k, Y = top + p.Y * k;
         return X > q.left + side && X < q.right - side && Y > q.top + 8 && Y < floor;
       }));
-      return ok.length > 2 ? ok : routes;
+      const mid = ok.filter((r) => r.i < 14);           // mostly the busy middle, by the river; now and then the harbour side
+      return mid.length > 3 && Math.random() < 0.8 ? mid : ok.length > 2 ? ok : routes;
     }
     function launch(first) {
       if (!document.hidden && measure()) {
         const pool = fitting().filter((r) => !r.busy && r.i !== last);
         const r = pool[Math.floor(Math.random() * pool.length)];
-        if (r && active.size < 2) start(r);
+        if (r && active.size < 3) start(r);
       }
-      setTimeout(launch, 5200 + Math.random() * 1400);
+      setTimeout(launch, 3600 + Math.random() * 1200);
     }
 
     // Reduced motion: a still map with the traffic in place and one route, half driven

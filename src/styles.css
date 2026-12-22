@@ -518,7 +518,10 @@
 
 /* The panel: the page ground, a little deeper at night so the map and the entry panel part clearly */
 .roads-panel:not([data-color-mode="light"] *) { --color-abyss: #040C17; }
-.roads-panel { background-color: var(--color-abyss); }
+.roads-panel { background-color: var(--color-abyss); container-type: inline-size; }
+/* On a wide panel the map is taller than the panel: its far edge (up to a tenth of its height) is cut first, so the
+   river stays in the middle and the harbour in view; the rest is cut at the bottom, behind the headline */
+@media (min-width: 1024px) { .roads-panel > :is(.roads, .roads-live) { top: min(0px, max(100% - 100cqw, -9.6cqw)); } }
 
 /* Light over the city: a Sea Blue haze on the horizon, Signature Blue rising from the street */
 .roads-glow {
