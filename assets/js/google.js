@@ -3,7 +3,7 @@
 /* ──────────────────────────────────────────────────────────────────────────
    ARAH on Google Maps
 
-   The same two things the demo city offers, answered by Google:
+   The same two things the example map offers, answered by Google:
      ARAH.google.createMap(element, options)   the same calls as ARAH.createMap in map.js
      ARAH.google.data                          search, details, around, identify, plan and later, as promises
    home.js uses whichever is on, so every screen is the same on both.

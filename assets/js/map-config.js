@@ -2,7 +2,7 @@
    Which map ARAH uses
 
    With a Google Maps key the page runs on Google Maps: real streets, places, traffic and routes.
-   Without one it runs on the built-in demo city, so the prototype always opens.
+   Without one it runs on the built-in example map of Cyberjaya, so the prototype always opens.
 
    Two ways to give the key:
      1. In the page: your account (top right of the route card) → Connect Google Maps. It is kept in that

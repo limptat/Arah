@@ -8,14 +8,14 @@ The name is written in capitals, **ARAH**, as the wordmark is.
 
 ## Open it
 
-Double-click `index.html` (or `login.html`, or `home.html` for the map). Everything works offline from the folder, on the built-in demo city. You don't need a server, internet access or a build step. For real streets, connect Google Maps (see *Google Maps* below).
+Double-click `index.html` (or `login.html`, or `home.html` for the map). Everything works offline from the folder, on the built-in example map of Cyberjaya. You don't need a server, internet access or a build step. For live traffic and the rest of the country, connect Google Maps (see *Google Maps* below).
 
 ## Pages
 
 | Page | What it covers |
 | --- | --- |
 | `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo**, which goes straight in with no seat to pick. Either way the map opens. The brand panel is **the city**. |
-| `home.html` | **The map**: every screen after sign-in, over one live 3D map: Google Maps with a key, a built-in demo city without. See *The map page* below. |
+| `home.html` | **The map**: every screen after sign-in, over one live 3D map: Google Maps with a key, a built-in example map of Cyberjaya without. See *The map page* below. |
 
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The login page always opens in light, also when you come from the ASH website in dark mode. A switch made there holds in that tab.
@@ -30,7 +30,7 @@ Double-click `index.html` (or `login.html`, or `home.html` for the map). Everyth
 **Prototype-only behaviour** (remove or replace for production)
 - Any username and password sign in, except the password `wrong`. Signing in, or entering the demo, opens `home.html` (`done()` in `login.js`).
 - The session (`sessionStorage`, `arah.session`) holds the username, or that it is the demo. The colour mode chosen on the login page is kept in the same way, for that tab.
-- Without a Google key, the map is an original city too, with invented places, ratings, phone numbers, traffic and reports. Its streets are one connected network and every route on it is a real shortest path. *My location*, Home and Work are fixed sample points, and the drive is a demo drive (no GPS). Saved and recent places are kept in this browser (`localStorage`, `arah.saved`, `arah.recent`; on Google Maps `arah.google.…`).
+- Without a Google key, the map is **Cyberjaya and the Putrajaya side**, about 14 by 11 km, from OpenStreetMap (23 Dec 2026). Streets, names, one-way roads, buildings, lakes, the MRT and ERL, places, opening hours, phone numbers, speed limits and toll roads are real where OpenStreetMap has them; what it doesn't have stays empty, so there are no made-up ratings, reviews, prices or toll fares. **Sample data**, and marked so on the page: live traffic, drivers' reports and the number of free bays. The height of a building is an estimate where its floors aren't mapped. Routes are real shortest paths, but know no turn bans. *My location* (by DPulze), Home and Work are sample points, and the drive is a demo drive (no GPS). Saved and recent places are kept in this browser (`localStorage`, `arah.cyberjaya.saved`, `arah.cyberjaya.recent`; on Google Maps `arah.google.…`).
 - "Satellite" is drawn from the same data, because the prototype works offline and carries no imagery.
 - The login page's city is an original street network, not a real place: generated once and drawn as a still picture. Ring roads and radial roads divide it into districts, and each district has its own street pattern (city grid, long residential blocks, old town, suburbs with curving streets, industrial blocks). Every road connects: there are no dead ends, a road follows each bank of the river and circles the park, and the only ends are at the edge of the picture. The routes are real shortest paths along its streets; times assume 28 km/h in town, with 1 map unit ≈ 1.67 m.
 
@@ -51,7 +51,7 @@ platform/
 │  ├─ css/arah.css       ← compiled from src/styles.css (don't edit by hand)
 │  ├─ fonts/             Archivo (UI), JetBrains Mono (IDs, coordinates, distances, map labels)
 │  ├─ img/               arah-logo.svg (light), arah-logo-reversed.svg (dark), arah-symbol.svg (light), arah-symbol-reversed.svg (dark), favicon.svg
-│  ├─ data/city-data.js  the demo city: streets, buildings, water, parks, places (generated; don't edit by hand)
+│  ├─ data/city-data.js  the example map of Cyberjaya: streets, buildings, water, parks, rail, places (generated; don't edit by hand). © OpenStreetMap contributors, ODbL
 │  ├─ vendor/maplibre/   MapLibre GL JS 5.24.2 (BSD-3-Clause), which draws the map
 │  └─ js/
 │     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice and takes it along
@@ -147,7 +147,8 @@ One full-screen map with a deck on the left (the route card on top, the sheet wi
 - **The look of the map** is in `PALETTE` in `map.js`: one list of layers, three palettes. The night map is navy with slate-blue streets so the route is always the brightest line: Sea Blue at the start to Electric Cyan at the destination, the two chevrons of the logo. The base map follows the colour mode until someone picks another.
 - **Place colours** (`CAT` in `map.js`) tell kinds of places apart and always come with an icon. They are not status colours.
 - **Two maps, the same screens.** `home.js` talks to a map with one set of calls (`ARAH.createMap` in `map.js`, `ARAH.google.createMap` in `google.js`) and to one set of answers (`search`, `around`, `identify`, `plan`), from `city.js` or from Google. Another provider needs only those.
-- The city is made by `resources/map/city.py` in the local folder: `python3 city.py ../../platform/assets/data/city-data.js`.
+- **The example map** is made by `resources/map/cyberjaya.py` in the local folder, from the OpenStreetMap extract beside it: `python3 cyberjaya.py cyberjaya-osm.json.gz ../../platform/assets/data/city-data.js` (needs `pip install shapely`). `city.py` there made the invented city it replaced.
+- **The credit "© OpenStreetMap" must stay in view** on every screen that shows this map (`map-credit`), linked to <https://www.openstreetmap.org/copyright>. `city-data.js` is a database made from OpenStreetMap, so it stays under the [Open Database License](https://opendatacommons.org/licenses/odbl/); the rest of ARAH is not affected.
 
 ### Google Maps
 
@@ -155,14 +156,14 @@ With a key, the page runs on Google Maps: real streets, places, traffic and rout
 
 - **The key.** Google gives a free *Maps Demo Key* for prototypes, with no billing: <https://developers.google.com/maps/demo-key>. It needs a personal Google account (company accounts can't get one), allows 100 requests a day for each service, and leaves out photos and reviews. For more, use a Google Cloud project with billing on and these four turned on: Maps JavaScript API, Places API (New), Routes API and Geocoding API.
 - **Where it is kept.** Pasted in the page, the key stays in that browser (`localStorage`, `arah.googleKey`) and never reaches Git. For a site you publish, put it in `map-config.js`; anyone can read it there, so first restrict it to your own web address in Google Cloud.
-- **Where it runs.** From the folder and on a website. Not inside the claude.ai artifact, which can't load anything from Google: there the demo city stays.
+- **Where it runs.** From the folder and on a website. Not inside the claude.ai artifact, which can't load anything from Google: there the example map stays.
 - **What is asked, and when.** A search asks once you pause typing; a place, its time; a route, only the way of travel you choose; *Leave now*, only when you open it. Traffic along the line, tolls and motorbike routes are billed as Google's *Enterprise* requests, the rest lower. If a key may not have some detail, the page asks again without it and hides that part.
 - **What is not made up.** On real roads there are no speed limits, speed cameras, school zones, free parking bays or other drivers' reports, because Google doesn't give them. Home, Work, saved places and trips start empty. The drive is still a demo drive along the real route.
 - **Google's logo and terms** must stay in view: `--foot` in `src/styles.css` keeps everything above them, and on a phone the map ends where the sheet begins.
 - **For production:** make a map ID of your own (`googleMapId`) and style it in ARAH's colours; Google's test ID is for prototypes. Google lets you keep only a place's ID for good, so save IDs and ask for names and positions again.
 - `google.js` is checked against Google's own type definitions (`@types/google.maps`).
 
-Component classes of the page (`src/styles.css`, "Workspace: the map"): `app`, `float`, `deck`, `sheet`, `trip-fields`, `app-tab`, `place-row`, `cat-icon`, `cat-tile`, `quick`, `act`, `fact`, `modes`, `route-card`, `flow`, `tool`, `popup`, `base`, `turn`, `drive-bar`, `speed-now`, `speed-limit`, `map-toast`, `dock`, and the pins (`map-pin`, `cat-pin`, `report-pin`, `you-dot`, `nav-marker`).
+Component classes of the page (`src/styles.css`, "Workspace: the map"): `app`, `float`, `deck`, `sheet`, `map-credit`, `trip-fields`, `app-tab`, `place-row`, `cat-icon`, `cat-tile`, `quick`, `act`, `fact`, `modes`, `route-card`, `flow`, `tool`, `popup`, `base`, `turn`, `drive-bar`, `speed-now`, `speed-limit`, `map-toast`, `dock`, and the pins (`map-pin`, `cat-pin`, `report-pin`, `you-dot`, `nav-marker`).
 
 Shared component classes (the same set as Smart GeoRisk and AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
 `panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,

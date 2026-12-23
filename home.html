@@ -15,7 +15,7 @@
   <!-- Page: home.html  →  Angular: pages/map (MapPageComponent). See README.md.
        One page, one map. The screens (explore, search, results, place, route, drive, arrived, saved, trips) are views of it:
        home.js draws them into the sheet, and each has its own address (home.html#route).
-       It runs on Google Maps with a key (google.js), and on the built-in demo city without one (map.js, city.js). -->
+       It runs on Google Maps with a key (google.js), and on the built-in example map of Cyberjaya without one (map.js, city.js). -->
 </head>
 
 <body>
@@ -108,8 +108,9 @@
 
     <!-- Foot of the map: scale, and what kind of map this is -->
     <div class="map-foot pointer-events-none absolute right-3 z-10 flex items-end gap-3 text-xs font-medium text-ice/70">
-      <button type="button" class="map-kind tap pointer-events-auto" data-do="google">Demo city, sample data</button>
-      <span class="flex flex-col items-center gap-1 rounded-md bg-trench/85 px-2 py-1 tabular-nums"><span data-scale-text></span><span class="scale" data-scale></span></span>
+      <a class="map-credit pointer-events-auto" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+      <button type="button" class="map-kind tap pointer-events-auto" data-do="google">Cyberjaya, sample traffic</button>
+      <span class="map-scale flex flex-col items-center gap-1 rounded-md bg-trench/85 px-2 py-1 tabular-nums"><span data-scale-text></span><span class="scale" data-scale></span></span>
     </div>
 
     <!-- ▼ app-drive: the drive display. home.js fills it while you drive -->
@@ -144,7 +145,7 @@
         </div>
 
         <div data-when="off">
-          <p class="mt-2 text-sm leading-relaxed text-ice/75">Real streets, places and routes instead of the demo city. It needs a key of your own, and Google has a free one for prototypes.</p>
+          <p class="mt-2 text-sm leading-relaxed text-ice/75">Live traffic and every road in the country, instead of the example map of Cyberjaya. It needs a key of your own, and Google has a free one for prototypes.</p>
           <ol class="connect-steps">
             <li><span>Open <a class="link" href="https://developers.google.com/maps/demo-key" target="_blank" rel="noopener">Google’s Maps Demo Key page</a> and sign in with a personal Google account. Company accounts can’t get one.</span></li>
             <li><span>Choose <b>Get a Demo Key</b> and copy the key.</span></li>
@@ -159,11 +160,11 @@
 
         <div data-when="on">
           <p class="mt-2 text-sm leading-relaxed text-ice/75">ARAH is running on Google Maps with the key saved in this browser.</p>
-          <div class="mt-6 flex justify-end gap-2"><button type="button" class="btn btn-secondary" data-do="google-off">Remove key, use the demo city</button><button type="button" class="btn btn-primary" data-do="close-dialog">Done</button></div>
+          <div class="mt-6 flex justify-end gap-2"><button type="button" class="btn btn-secondary" data-do="google-off">Remove key, use the example map</button><button type="button" class="btn btn-primary" data-do="close-dialog">Done</button></div>
         </div>
 
         <div data-when="sealed">
-          <p class="mt-2 text-sm leading-relaxed text-ice/75">Google Maps can’t load in this preview on claude.ai, so it shows the demo city. Open ARAH from your folder or your own website, then connect Google Maps from this same menu.</p>
+          <p class="mt-2 text-sm leading-relaxed text-ice/75">Google Maps can’t load in this preview on claude.ai, so it shows the example map of Cyberjaya. Open ARAH from your folder or your own website, then connect Google Maps from this same menu.</p>
           <div class="mt-6 flex justify-end"><button type="button" class="btn btn-primary" data-do="close-dialog">OK</button></div>
         </div>
       </form>

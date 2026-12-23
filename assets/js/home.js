@@ -11,17 +11,17 @@
      DriveService              the drive (position, next step, alerts), DriveDisplayComponent shows it
      PlacesStore, TripsStore   saved places and past trips (here: this browser's storage, with samples)
 
-   Two maps, the same screens: Google Maps when there is a key (google.js), the built-in demo city when not (map.js,
-   city.js). D is what answers: search, around, identify, plan. Google's answers come later than the city's, so every
+   Two maps, the same screens: Google Maps when there is a key (google.js), the built-in example map of Cyberjaya when
+   not (map.js, city.js). D is what answers: search, around, identify, plan. Google's answers come later, so every
    call goes through when(), and a screen shows its shape while it waits.
    ────────────────────────────────────────────────────────────────────────── */
 (async () => {
   const { city: C, icon, turnIcon, colorMode, session, google: G } = ARAH;
 
-  /* ── Google Maps or the demo city ───────────────────────────────────────── */
+  /* ── Google Maps or the example map ─────────────────────────────────────── */
   const OFF = 'arah.googleOff', off = { get() { try { return sessionStorage.getItem(OFF); } catch { return ''; } }, set(v) { try { if (v) sessionStorage.setItem(OFF, v); else sessionStorage.removeItem(OFF); return true; } catch { return false; } } };
   let live = false, missed = off.get() || '';                // missed: why there is no Google map although there is a key
-  // Google refused the key: open again on the demo city, and say so
+  // Google refused the key: open again on the example map, and say so
   addEventListener('arah:google-failed', () => { if (live && off.set('key')) location.reload(); });
   if (G.key() && !G.sealed && !missed) try { await G.load(); live = true; } catch { missed = 'offline'; }
   document.documentElement.dataset.mapSource = live ? 'google' : 'demo';
@@ -48,17 +48,18 @@
   const full = (p) => ({ ...p, ...((live ? G.data.known.get(p.id) : C.byId.get(p.id)) || {}) });
   const named = (n) => C.places.find((p) => p.name === n);
   const street = (x, y) => { const n = C.nearest({ x, y }, (e) => e.c > 1 && e.c < 5 && !e.round && !e.bridge); return { x: n.x, y: n.y, road: n.e.name }; };
-  const at = live ? C.xy([G.start.lng, G.start.lat]) : street(640, -760);
+  // On the example map you are near DPulze, home is in Cyber 10 and work in Cyber 6: sample points on real streets
+  const at = live ? C.xy([G.start.lng, G.start.lat]) : street(-560, 40);
   const ME = live ? { id: 'me', kind: 'me', cat: 'pin', name: G.start.name, x: at.x, y: at.y, road: '', area: G.start.name, address: G.start.name }
     : { id: 'me', kind: 'me', cat: 'pin', name: 'My location', x: at.x, y: at.y, road: at.road, address: `${at.road}, ${C.districtAt(at).name}` };
-  // Home and Work: yours to set. In the demo city they start on two sample streets
-  const mine = (k) => (live ? `google.${k}` : k), OWN = { home: 'Home', work: 'Work' };
-  const own = Object.fromEntries(Object.keys(OWN).map((k) => [k, keep.get(mine(k), null) || (live ? null : { ...C.identify(k === 'home' ? street(1180, -2560) : street(-420, 640)), id: k, fixed: k, name: OWN[k], one: 'Saved place' })]));
+  // Home and Work: yours to set. On the example map they start on two sample streets
+  const mine = (k) => (live ? `google.${k}` : `cyberjaya.${k}`), OWN = { home: 'Home', work: 'Work' };
+  const own = Object.fromEntries(Object.keys(OWN).map((k) => [k, keep.get(mine(k), null) || (live ? null : { ...C.identify(k === 'home' ? street(-2500, -1960) : street(330, 900)), id: k, fixed: k, name: OWN[k], one: 'Saved place' })]));
   const S = {
     view: 'explore', back: [], field: null, me: { ...ME }, from: ME, to: null, stops: [], place: null, cat: 'petrol', list: [], filter: { open: false, top: false, space: false, sort: 'near' }, area: null,
     mode: 'drive', tolls: keep.get('tolls', true), routes: [], sel: 0, times: {}, leave: 0, steps: false, plan: false, voice: keep.get('voice', true), base: null, savedList: 'all',
-    saved: keep.get(mine('saved'), null) || (live ? [] : [['Warung Kak Limah', 'fav'], ['Kopitiam Lama', 'fav'], ['Kenari Mall', 'fav'], ['Pantai Senja', 'go'], ['Muzium Pelabuhan', 'go'], ['Taman Botani Rimbun', 'go']].map(([n, l]) => ({ ...slim(named(n)), list: l }))),
-    recent: keep.get(mine('recent'), null) || (live ? [] : ['Kopitiam Lama', 'Stadium Seri Arah', 'Klinik Bestari'].map((n) => slim(named(n)))), trips: live ? keep.get(mine('trips'), []).map((t) => ({ ...t, t: new Date(t.t) })) : null, reports: [],
+    saved: keep.get(mine('saved'), null) || (live ? [] : [['DPulze Shopping Centre', 'fav'], ['Taman Tasik Cyberjaya', 'fav'], ['Masjid Raja Haji Fi Sabilillah', 'fav'], ['Masjid Putra', 'go'], ['Taman Botani Putrajaya', 'go'], ['Alamanda', 'go']].map(([n, l]) => ({ ...slim(named(n)), list: l }))),
+    recent: keep.get(mine('recent'), null) || (live ? [] : ['DPulze Shopping Centre', 'Masjid Putra', 'Hospital Cyberjaya'].map((n) => slim(named(n)))), trips: live ? keep.get(mine('trips'), []).map((t) => ({ ...t, t: new Date(t.t) })) : null, reports: [],
     ask: 0, wait: false, err: '', hits: null, pool: null, later: null, setting: null,   // what is being asked, what came back, and Home or Work while you set it
   };
   const LISTS = { fav: 'Favourites', go: 'Want to go' };
@@ -75,10 +76,10 @@
     when(D.quick(S.me, p, { mode: 'drive', tolls: S.tolls }), got, () => got(null)); now = false; return known.get(k);
   }
 
-  /* What drivers have reported (sample data), on the busiest roads */
+  /* What drivers have reported (sample data, and the page says so), on the main roads */
   const REPORT = { jam: ['Heavy traffic', 'car-front', 'alert'], crash: ['Accident', 'triangle-alert', 'alert'], works: ['Roadworks', 'construction', 'warn'], hazard: ['Hazard on the road', 'traffic-cone', 'warn'], flood: ['Flooded road', 'waves', 'info'], closed: ['Road closed', 'map-pin-off', 'alert'] };
   const report = (type, x, y, ago, slow) => { const r = C.nearest({ x, y }, (e) => e.c <= 2 && e.c > 0 && !e.round), [title, ic, tone] = REPORT[type]; return { id: `${type}${x}`, type, title, icon: ic, tone, x: r.x, y: r.y, road: r.e.name, ago, slow }; };
-  if (!live) S.reports = [report('crash', 1150, -140, 6, 5), report('works', -1900, 260, 55, 3), report('flood', -900, -1160, 18, 4), report('jam', 60, 1500, 9, 6), report('works', 2500, -1900, 120, 2)];
+  if (!live) S.reports = [report('jam', 250, 700, 9, 6), report('works', -2300, 500, 55, 3), report('flood', -200, -1500, 18, 4), report('crash', 1500, 300, 6, 5), report('works', 3300, 1100, 120, 2)];
 
   /* ── The map ────────────────────────────────────────────────────────────── */
   const pad = () => {
@@ -136,7 +137,7 @@
       <section><h3 class="section-title mb-1.5">Explore nearby</h3><div class="-mx-1 grid grid-cols-5">${Object.entries(short).map(([c, l]) => `<button type="button" class="cat-tile" data-do="cat:${c}" aria-label="${C.CATS[c].label}"><span class="cat-icon size-11" style="${catStyle({ cat: c })}">${icon(C.CATS[c].icon, 'size-[22px]')}</span>${l}</button>`).join('')}</div></section>
       <section><div class="mb-1 flex items-baseline justify-between"><h3 class="section-title">Recent places</h3>${S.recent.length ? '<button type="button" class="link tap text-[13px]" data-do="clear-recent">Clear</button>' : ''}</div>
         ${S.recent.length ? `<div class="-mx-2.5">${S.recent.slice(0, 4).map((p) => row(full(p))).join('')}</div>` : '<p class="text-sm text-ice/60">Places you search for or visit show up here.</p>'}</section>
-      ${S.reports.length ? `<section><h3 class="section-title mb-1">${live ? 'Your reports' : 'On the roads now'}</h3><div class="-mx-2.5">${S.reports.slice(0, 3).map(reportRow).join('')}</div></section>` : ''}
+      ${S.reports.length ? `<section><h3 class="section-title mb-1">${live ? 'Your reports' : 'On the roads now <span class="font-normal text-ice/60">(sample)</span>'}</h3><div class="-mx-2.5">${S.reports.slice(0, 3).map(reportRow).join('')}</div></section>` : ''}
       <p class="note"><span class="note-label">Tip:</span> tap anywhere on the map to see what’s there and get directions.</p></div>`, ''];
   };
   const reportRow = (r) => `<button type="button" class="place-row" data-do="report-at:${r.id}"><span class="grid size-10 shrink-0 place-items-center rounded-xl bg-${r.tone}/[0.13] text-${r.tone}">${icon(r.icon, 'size-5')}</span><span class="min-w-0 flex-1"><span class="block truncate text-[15px] font-medium">${r.title}</span><span class="mt-0.5 block truncate text-[13px] text-ice/60">${esc(r.road)}</span></span><span class="shrink-0 text-right text-[13px] text-ice/60 tabular-nums">${r.slow ? `<span class="block font-medium text-${r.tone}">+${r.slow} min</span>` : ''}${r.ago < 1 ? 'Just now' : r.ago < 60 ? `${r.ago} min ago` : `${Math.round(r.ago / 60)} h ago`}</span></button>`;
@@ -171,7 +172,7 @@
     const chip = (k, l) => `<button type="button" class="chip" data-do="filter:${k}" aria-pressed="${!!f[k]}">${l}</button>`;
     return [`<div class="sticky top-0 z-10 space-y-3 bg-trench p-3 pb-2.5"><div class="flex items-center gap-3">${back()}<h2 class="sheet-title min-w-0 flex-1 truncate" tabindex="-1" data-heading>${cat.label}</h2><span class="text-sm text-ice/60">${S.pool ? `${S.list.length} ${S.area ? 'in this area' : 'nearby'}` : ''}</span></div>
       <div class="scroll-thin -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1" style="scrollbar-width:none">${space ? chip('space', 'Space now') : timed ? chip('open', 'Open now') : ''}${rated ? chip('top', 'Rated 4.3+') : ''}${rated ? `<button type="button" class="chip" data-do="sort" aria-label="Sorted by ${f.sort === 'near' ? 'distance' : 'rating'}. Change">${icon('arrow-up-down', 'size-3.5')}${f.sort === 'near' ? 'Nearest' : 'Best rated'}</button>` : ''}</div></div>
-      <div class="px-1.5 pb-3">${S.err ? trouble('retry') : !S.pool ? waiting(6) : S.list.length ? S.list.map((p) => row(p, { sub: `<span class="flex items-center gap-2">${stars(p)}<span class="truncate">${esc(p.road || p.area)}</span></span>`, side: `<span class="block text-ice/80">${km(p.d * 1.25)}</span>${status(p)}` })).join('') + (live ? GOOGLE : '') : `<div class="empty"><span class="empty-icon">${icon(cat.icon, 'size-6')}</span>${pool.length ? '<p class="mt-4 text-base font-semibold">Nothing matches these filters</p><button type="button" class="btn btn-secondary btn-sm mt-4" data-do="filter:none">Clear filters</button>' : '<p class="mt-4 text-base font-semibold">Nothing found around here</p><p class="mt-1.5 text-sm text-ice/60">Move the map and search that area.</p>'}</div>`}</div>`, ''];
+      <div class="px-1.5 pb-3">${S.err ? trouble('retry') : !S.pool ? waiting(6) : S.list.length ? S.list.map((p) => row(p, { sub: `<span class="flex items-center gap-2">${stars(p)}<span class="truncate">${esc(p.road && !p.name.includes(p.road) ? p.road : p.area || p.road)}</span></span>`, side: `<span class="block text-ice/80">${km(p.d * 1.25)}</span>${status(p)}` })).join('') + (live ? GOOGLE : space ? '<p class="note px-2.5 pt-3">How many are free now is a sample.</p>' : '') : `<div class="empty"><span class="empty-icon">${icon(cat.icon, 'size-6')}</span>${pool.length ? '<p class="mt-4 text-base font-semibold">Nothing matches these filters</p><button type="button" class="btn btn-secondary btn-sm mt-4" data-do="filter:none">Clear filters</button>' : '<p class="mt-4 text-base font-semibold">Nothing found around here</p><p class="mt-1.5 text-sm text-ice/60">Move the map and search that area.</p>'}</div>`}</div>`, ''];
   };
 
   V.place = () => {
@@ -179,7 +180,7 @@
     const fact = (ic, text, copy, what) => `<div class="fact">${icon(ic, 'size-[18px] text-ice/50')}<span class="min-w-0 flex-1">${text}</span>${copy ? `<button type="button" class="btn btn-ghost btn-icon btn-sm" data-do="copy:${esc(copy)}" aria-label="Copy the ${what}" data-tip="Copy" data-tip-left>${icon('copy', 'size-4')}</button>` : ''}</div>`;
     const [lng, lat] = C.ll(p), space = p.bays !== undefined;
     const park = !live && p.cat !== 'parking' && p.kind === 'place' ? C.around('parking', p, 1)[0] : null;
-    // Its picture: Google's photo, with who took it. Without one, its kind. In the demo city, a model of the streets around it
+    // Its picture: Google's photo, with who took it. Without one, its kind. On the example map, a model of the streets around it
     const pic = !live ? ARAH.picture(p) : p.photo ? `<img src="${esc(p.photo.url)}" alt="" class="size-full object-cover" referrerpolicy="origin" />${p.photo.by ? `<a href="${esc(p.photo.link)}" target="_blank" rel="noopener" class="absolute right-2 bottom-2 rounded bg-[#06101C]/75 px-1.5 py-0.5 text-xs text-white hover:underline">Photo: ${esc(p.photo.by)}</a>` : ''}` : `<span class="grid size-full place-items-center" style="${catStyle(p)};color:var(--cat-day);background:color-mix(in oklab, var(--cat-day) 12%, var(--color-trench))">${icon(catIcon(p), 'size-10')}</span>`;
     return [`<div class="relative ${live && !p.photo ? 'h-28' : 'h-44'} overflow-hidden">${pic}<div class="absolute inset-x-3 top-3 flex justify-between"><span class="rounded-lg bg-trench shadow-lg shadow-shade/30">${back()}</span></div></div>
       <div class="space-y-4 p-4"><header><h2 class="sheet-title" tabindex="-1" data-heading>${esc(p.name)}</h2>
@@ -188,7 +189,7 @@
       ${S.saving ? `<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Save to">${Object.entries(LISTS).map(([k, l]) => `<button type="button" class="chip" data-do="save-to:${k}" aria-pressed="${sv?.list === k}">${icon(k === 'fav' ? 'heart' : 'flag', 'size-3.5')}${l}</button>`).join('')}${Object.entries(OWN).map(([k, l]) => `<button type="button" class="chip" data-do="save-to:${k}" aria-pressed="${as === k}">${icon(k === 'home' ? 'house' : 'briefcase', 'size-3.5')}${l}</button>`).join('')}${sv ? '<button type="button" class="chip" data-do="save-to:none">Remove</button>' : ''}</div>` : ''}
       ${space ? `<div class="rounded-xl bg-ice/[0.04] p-3.5"><p class="flex items-baseline justify-between text-sm"><span class="font-medium">${p.cat === 'ev' ? 'Chargers free now' : 'Bays free now'}</span><span class="tabular-nums"><b class="text-lg font-semibold">${p.free}</b> <span class="text-ice/60">of ${p.bays}</span></span></p><div class="progress mt-2.5" data-tone="${p.free === 0 ? 'alert' : p.free / p.bays < 0.15 ? 'warn' : 'done'}"><span style="width:${(p.free / p.bays) * 100}%"></span></div></div>` : ''}
       <div>${t ? fact('car', `<span class="font-medium text-${t[0]}">${t[1]}</span>${r.via[0] ? ` via ${esc(r.via[0])}` : ''}`) : ''}${o ? fact('clock', `<span class="font-medium ${o.open ? 'text-ok' : 'text-alert'}">${o.text}</span>`) : ''}${p.fee ? fact('ticket', p.fee) : ''}${p.kw ? fact('zap', `Up to ${p.kw} kW`) : ''}${p.extra ? fact('info', p.extra) : ''}${p.address || p.area ? fact('map-pin', esc(p.address || p.area), p.address, 'address') : ''}${p.phone && p.cat !== 'ev' && p.cat !== 'parking' ? fact('phone', p.phone, p.phone, 'phone number') : ''}${fact('hash', `<span class="font-mono text-[13px]">${lat.toFixed(5)}, ${lng.toFixed(5)}</span>`, `${lat.toFixed(5)}, ${lng.toFixed(5)}`, 'coordinates')}</div>
-      ${live && p.kind === 'place' && p.cat !== 'parking' ? `<button type="button" class="btn btn-secondary w-full" data-do="cat-by:parking">${icon('square-parking', 'size-4')}Find parking close by</button>` : ''}${live && p.link ? `<p class="note">From Google Maps. <a class="link" href="${esc(p.link)}" target="_blank" rel="noopener">Open it there</a></p>` : ''}
+      ${live && p.kind === 'place' && p.cat !== 'parking' ? `<button type="button" class="btn btn-secondary w-full" data-do="cat-by:parking">${icon('square-parking', 'size-4')}Find parking close by</button>` : ''}${!live && p.kind === 'place' ? `<p class="note">Place from OpenStreetMap.${space ? ' How many are free now is a sample.' : ''}</p>` : ''}${live && p.link ? `<p class="note">From Google Maps. <a class="link" href="${esc(p.link)}" target="_blank" rel="noopener">Open it there</a></p>` : ''}
       ${park ? `<section><h3 class="section-title mb-1">Parking close by</h3><div class="-mx-2.5">${row(park, { side: `<span class="block text-ice/80">${km(park.d * 1.2)}</span>${status(park)}` })}</div></section>` : ''}</div>`, ''];
   };
 
@@ -203,7 +204,7 @@
     const card = (q, i) => { const t = trafficWord(q), on = i === S.sel; return `<button type="button" class="route-card" role="radio" aria-checked="${on}" data-do="choose:${i}">
       <span class="flex items-baseline justify-between gap-3"><span class="flex items-baseline gap-2.5"><span class="text-[1.625rem] leading-none font-semibold tracking-[-0.01em] tabular-nums [font-stretch:112%]">${min(q.time)}</span><span class="text-sm text-ice/65 tabular-nums">${km(q.total)}</span></span><span class="text-[13px] font-semibold ${i ? 'text-ice/65' : 'text-electric light:text-sea'}">${q.label}</span></span>
       ${q.via.length ? `<span class="mt-2 block truncate text-sm text-ice/80">via ${esc(q.via.join(' and '))}</span>` : ''}${C.MODES[q.mode].speed || q.seen?.flow === false ? '' : `<span class="mt-3 block">${flow(q)}</span>`}
-      <span class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ice/65 tabular-nums">${t ? `<span class="font-medium text-${t[0]}">${t[1]}${q.delay > 60 ? `, +${min(q.delay)}` : ''}</span>` : ''}<span>${q.toll ? `Toll ${rm(q.toll)}` : q.tolled ? 'Has tolls' : C.MODES[q.mode].speed || q.seen?.tolls === false ? `Arrive ${inSecs(q.time)}` : 'No toll'}</span></span></button>`; };
+      <span class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ice/65 tabular-nums">${t ? `<span class="font-medium text-${t[0]}">${t[1]}${q.delay > 60 ? `, +${min(q.delay)}` : ''}</span>` : ''}<span>${q.toll ? (q.toll === true ? 'Has tolls' : `Toll ${rm(q.toll)}`) : q.tolled ? 'Has tolls' : C.MODES[q.mode].speed || q.seen?.tolls === false ? `Arrive ${inSecs(q.time)}` : 'No toll'}</span></span></button>`; };
     return [`<div class="space-y-4 p-4">${top}
       ${S.stops.length ? `<div class="space-y-1.5">${S.stops.map((s, i) => `<p class="flex items-center gap-2.5 rounded-lg bg-ice/[0.05] py-1 pr-1 pl-3 text-sm">${icon('map-pin-plus', 'size-4 text-ice/55')}<span class="min-w-0 flex-1 truncate">Stop at ${esc(s.name)}</span><button type="button" class="btn btn-ghost btn-icon btn-sm" data-do="unstop:${i}" aria-label="Remove this stop">${icon('x', 'size-4')}</button></p>`).join('')}</div>` : ''}
       <div class="space-y-2" role="radiogroup" aria-label="Routes">${S.routes.map(card).join('')}</div>
@@ -220,7 +221,7 @@
     const d = S.done, r = d.route, stat = (l, v) => `<div><dt class="text-[13px] text-ice/60">${l}</dt><dd class="mt-1 text-xl leading-none font-semibold tabular-nums [font-stretch:112%]">${v}</dd></div>`;
     return [`<div class="space-y-5 p-4 pt-5"><header class="flex items-start gap-3.5"><span class="grid size-11 shrink-0 place-items-center rounded-full bg-ok-mark text-on-mark">${icon('check', 'size-6', 2.6)}</span><div class="min-w-0"><h2 class="sheet-title" tabindex="-1" data-heading>You’ve arrived</h2><p class="mt-1 text-sm text-ice/70">${esc(d.to.name)}${r.steps[r.steps.length - 1].side ? `, on your ${r.steps[r.steps.length - 1].side}` : ''}</p></div></header>
       <dl class="grid grid-cols-3 gap-3">${stat('Trip', min(d.secs))}${stat('Distance', km(r.total))}${stat('Average', `${Math.round((r.total / d.secs) * 3.6)} km/h`)}</dl>
-      <p class="text-sm text-ice/70">${d.secs <= r.time + 45 ? 'Right on the time we gave you.' : `${min(d.secs - r.time)} later than planned.`}${r.toll ? ` Toll paid: ${rm(r.toll)}.` : ''}</p>
+      <p class="text-sm text-ice/70">${d.secs <= r.time + 45 ? 'Right on the time we gave you.' : `${min(d.secs - r.time)} later than planned.`}${r.toll > 0 && r.toll !== true ? ` Toll paid: ${rm(r.toll)}.` : ''}</p>
       <section class="flex items-center justify-between rounded-xl bg-ice/[0.04] py-2 pr-2 pl-3.5"><h3 class="text-sm font-medium">${S.rated ? 'Thanks. We’ll use that next time.' : 'Was this a good route?'}</h3>${S.rated ? '' : `<span class="flex gap-1"><button type="button" class="btn btn-ghost btn-icon" data-do="rate:up" aria-label="Good route">${icon('thumbs-up', 'size-[18px]')}</button><button type="button" class="btn btn-ghost btn-icon" data-do="rate:down" aria-label="Bad route">${icon('thumbs-up', 'size-[18px] rotate-180')}</button></span>`}</section></div>`,
     `<div class="flex gap-2"><button type="button" class="btn btn-secondary btn-lg flex-1 px-3" data-do="cat-there:parking">${icon('square-parking', 'size-[18px]')}Find parking</button><button type="button" class="btn btn-primary btn-lg flex-1" data-do="clear">Done</button></div>`];
   };
@@ -236,7 +237,7 @@
   };
 
   function sampleTrips() {
-    const T = [['Home', 'Work', 0, 8, 12], ['Work', 'Kopitiam Lama', 1, 12, 41], ['Kopitiam Lama', 'Home', 1, 18, 5], ['Home', 'Stadium Seri Arah', 3, 19, 20], ['Home', 'Pantai Senja', 4, 9, 30], ['Work', 'Kenari Mall', 5, 17, 48]], P = (n) => (n === 'Home' ? own.home : n === 'Work' ? own.work : named(n));
+    const T = [['Home', 'Work', 0, 8, 12], ['Work', 'DPulze Shopping Centre', 1, 12, 41], ['DPulze Shopping Centre', 'Home', 1, 18, 5], ['Home', 'Masjid Putra', 3, 19, 20], ['Home', 'Taman Tasik Cyberjaya', 4, 9, 30], ['Work', 'Alamanda', 5, 17, 48]], P = (n) => (n === 'Home' ? own.home : n === 'Work' ? own.work : named(n));
     return T.map(([a, b, days, h, mi]) => { const t = new Date(); t.setDate(t.getDate() - days); t.setHours(h, mi, 0, 0); if (t > new Date()) t.setDate(t.getDate() - 1); const r = C.plan(P(a), P(b), { mode: 'drive', tolls: S.tolls, max: 1, rush: 0.8 })[0]; return { from: P(a), to: P(b), t, route: r, secs: r.time }; });
   }
   V.trips = () => {
@@ -321,7 +322,7 @@
     if (!S.wait) return drawRoutes(draw), otherModes();
     m.clearRoutes(); m.start(here(S.from) ? null : S.from); m.pin(S.to); m.fit([S.from, S.to]);
   }
-  // Ask for the routes. The city answers at once; Google a moment later, and the screen fills in then
+  // Ask for the routes. The example map answers at once; Google a moment later, and the screen fills in then
   function load({ draw = true, keep: kept = false, done } = {}) {
     const n = ++S.ask, old = S.times; let now = true;
     Object.assign(S, { wait: true, err: '', routes: [], sel: 0, leave: 0, later: null, times: kept ? old : {} });
@@ -387,7 +388,7 @@
     });
   });
   $('[data-trip]').addEventListener('submit', (e) => e.preventDefault());
-  // Where you are. On Google Maps the browser says it, once you allow it; in the demo city it is a sample point
+  // Where you are. On Google Maps the browser says it, once you allow it; on the example map it is a sample point
   function locate({ quiet = false, then = () => m.fly(S.me, 15.8) } = {}) {
     if (!live || (S.me.found && Date.now() - S.me.found < 3e4)) return then();
     if (!navigator.geolocation) return toast('This browser can’t share your location.');
@@ -517,9 +518,10 @@
   function plannedAlerts(r) {
     const out = [], jam = r.seg.find((s) => s.jam === 2 && s.at > 500 && (!live || s.end - s.at > 150));
     if (live) return jam ? [{ at: Math.max(60, jam.at - 600), kind: 'jam', road: jam.name }] : [];   // on real roads, only what Google tells us
-    out.push({ at: Math.min(260, r.total * 0.12), kind: 'camera' });
+    // a school the route really passes: the first place on it that comes close
+    const schools = C.places.filter((p) => p.cat === 'school' && /^(School|Kindergarten)$/.test(p.one)), i = r.pts.findIndex((q, k) => r.cum[k] > 260 && schools.some((p) => Math.hypot(p.x - q[0], p.y - q[1]) < 130));
+    if (i > 0) out.push({ at: Math.max(120, r.cum[i] - 160), kind: 'school' });
     if (jam) out.push({ at: Math.max(320, jam.at - 420), kind: 'jam', road: jam.name });
-    else if (r.total > 2500) out.push({ at: r.total * 0.45, kind: 'school' });
     return out.sort((a, b) => a.at - b.at);
   }
   function tick(now) {
@@ -580,7 +582,6 @@
     const D = drive, a = D.alerts[0]; if (D.until && performance.now() > D.until) { D.until = 0; D.accept = D.dismiss = null; drawAlert(null); }
     if (!a || D.until || D.d < a.at) return; D.alerts.shift();
     const hold = (ms) => { D.until = performance.now() + ms; };
-    if (a.kind === 'camera') { drawAlert({ tone: 'info', icon: 'gauge', title: 'Speed camera ahead', text: `Keep to ${seg(D.d).limit} km/h` }); say('Speed camera ahead.'); return hold(6000); }
     if (a.kind === 'school') { drawAlert({ tone: 'warn', icon: 'footprints', title: 'School zone ahead', text: 'Slow down and watch for children' }); say('School zone ahead.'); return hold(6000); }
     // Heavy traffic ahead: look for a way round from here. In the demo the jam grows: from here its streets take 2.6 times
     // as long, as after an accident. On Google Maps the times are the real ones
@@ -615,11 +616,11 @@
   // Each screen's address opens it with something in it, so any screen can be shown or shared on its own
   function open(view) {
     if (live && !['results', 'saved', 'trips', 'search', 'layers'].includes(view)) return clearTrip();
-    const to = named('Stadium Seri Arah');
-    if (view === 'results') return openCat('petrol'); if (view === 'place') return openPlace(named('Menara Arah')); if (view === 'saved') return openSaved(); if (view === 'trips') return show('trips');
+    const to = named('Masjid Putra');
+    if (view === 'results') return openCat('petrol'); if (view === 'place') return openPlace(named('DPulze Shopping Centre')); if (view === 'saved') return openSaved(); if (view === 'trips') return show('trips');
     if (view === 'search') { clearTrip(); return $('[data-field="to"]').focus(); }
     if (view === 'layers') { clearTrip(); return openPopup('layers', drawLayers); }
-    if (['route', 'drive', 'arrived'].includes(view)) { S.from = S.me; S.to = view === 'route' ? to : named('Pantai Senja'); openRoute({ draw: view === 'route' }); if (view === 'drive') startDrive(); if (view === 'arrived') { startDrive(); drive.d = drive.r.total - 1; drive.secs = drive.r.time; } return; }
+    if (['route', 'drive', 'arrived'].includes(view)) { S.from = S.me; S.to = view === 'arrived' ? named('Taman Tasik Cyberjaya') : to; openRoute({ draw: view === 'route' }); if (view === 'drive') startDrive(); if (view === 'arrived') { startDrive(); drive.d = drive.r.total - 1; drive.secs = drive.r.time; } return; }
     clearTrip();
   }
   /* Connect Google Maps: a small window that takes the key and keeps it in this browser */
@@ -638,7 +639,7 @@
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ from: S.from && slim(S.from), to: S.to && slim(S.to), mode: S.mode }));
   const begin = (d) => { if (d?.to) { S.mode = d.mode; S.from = d.from?.id === 'me' ? S.me : d.from; S.to = d.to; openRoute(); } else open(first); };
   m.ready.then(() => { if (here(S.me)) m.you(S.me); drawReports(); scale(); if (hot?.ready) hot.ready(begin); else begin(hot?.data); $('[data-loading]').style.opacity = 0; setTimeout(() => $('[data-loading]').remove(), 500); window.ARAH.ready = true;
-    if (missed === 'key') { off.set('user'); connect('Google didn’t accept this key. Check that it is copied whole, and that this page’s address is allowed for it.'); } else if (missed === 'offline') toast('Google Maps didn’t load, so this is the demo city. Check your connection and reload.', { ms: 7000 });
+    if (missed === 'key') { off.set('user'); connect('Google didn’t accept this key. Check that it is copied whole, and that this page’s address is allowed for it.'); } else if (missed === 'offline') toast('Google Maps didn’t load, so this is the example map. Check your connection and reload.', { ms: 7000 });
     if (live) navigator.permissions?.query({ name: 'geolocation' }).then((p) => p.state === 'granted' && locate({ quiet: true, then: () => S.view === 'explore' && m.fly(S.me, 14.6) })).catch(() => {}); });
   addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== S.view && (V[v] || v === 'layers')) open(v); });
   window.ARAH.home = { S, m, open, live, get drive() { return drive; } };

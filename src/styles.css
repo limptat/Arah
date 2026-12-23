@@ -528,7 +528,9 @@
   [data-map-source="google"] .app-map { bottom: var(--cut, 0px); }
   .map-foot { bottom: var(--foot); }
   .map-kind { @apply cursor-pointer rounded-md bg-trench/85 px-2 py-1 outline-offset-2 hover:bg-trench hover:text-ice focus-visible:outline-2 focus-visible:outline-electric; }
-  [data-map-source="google"] .map-kind { @apply hidden; }
+  /* The credit OpenStreetMap asks for: always on the map, on every screen and size */
+  .map-credit { @apply rounded-md bg-trench/85 px-2 py-1 outline-offset-2 hover:bg-trench hover:text-ice focus-visible:outline-2 focus-visible:outline-electric; }
+  [data-map-source="google"] :is(.map-kind, .map-credit) { @apply hidden; }
   .app-map canvas { @apply outline-none; }
   .app-map:has(canvas:focus-visible)::after { content: ""; @apply pointer-events-none absolute inset-0 z-10 outline-2 -outline-offset-4 outline-electric; }
 
@@ -695,7 +697,8 @@
     .tools :is(.tool-zoom, [data-tool="tilt"], [data-tool="north"]) { @apply hidden; }
     .drive .tools { top: 17.75rem; }
     .popup { inset: auto 0.625rem calc(var(--dock) + 0.625rem); width: auto; max-height: 70dvh; }
-    .map-foot { display: none !important; }
+    .map-foot { left: 0.625rem; right: auto; bottom: calc(var(--cut, 0px) + 0.5rem); }
+    .map-foot > :not(.map-credit) { display: none !important; }
     .drive-bar { bottom: calc(var(--foot) + env(safe-area-inset-bottom)); }
     [data-map-source="google"] .deck { padding-bottom: 0; }
     [data-map-source="google"] .sheet { @apply rounded-t-none; }
@@ -709,7 +712,8 @@
   /* While driving, only the drive display is on the map */
   .app[data-view="drive"] .deck { @apply pointer-events-none -translate-x-6 opacity-0; }
   .app[data-view="drive"] .deck > * { @apply pointer-events-none; }
-  .app[data-view="drive"] :is(.dock, .map-foot, .tools-browse) { display: none !important; }
+  .app[data-view="drive"] :is(.dock, .map-foot > :not(.map-credit), .tools-browse) { display: none !important; }
+  @media (width < 48rem) { .app[data-view="drive"] .map-foot { left: auto; right: 0.625rem; bottom: calc(var(--foot) + 10.75rem + env(safe-area-inset-bottom)); } }
   .app:not([data-view="drive"]) .drive { @apply hidden; }
 }
 @keyframes pin-drop { from { transform: translateY(-26px); opacity: 0; } }
