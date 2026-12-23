@@ -151,7 +151,7 @@ One full-screen map with a deck on the left (the route card on top, the sheet wi
 
 ### Google Maps
 
-With a key, the page runs on Google Maps: real streets, places, traffic and routes, opening on Cyberjaya (`assets/js/map-config.js`) until you press **Use my location**. Connect it in the page: your account, then **Google Maps**.
+With a key, the page runs on Google Maps: real streets, places, traffic and routes, opening on Cyberjaya (`assets/js/map-config.js`) until you press **Use my location**. Turn it on in the page: your account, then the pin beside **Google Maps**. The first time it asks for a key. The crossed-out pin goes back to the demo city and keeps the key; to remove the key, press the pin again while Google Maps is on.
 
 - **The key.** Google gives a free *Maps Demo Key* for prototypes, with no billing: <https://developers.google.com/maps/demo-key>. It needs a personal Google account (company accounts can't get one), allows 100 requests a day for each service, and leaves out photos and reviews. For more, use a Google Cloud project with billing on and these four turned on: Maps JavaScript API, Places API (New), Routes API and Geocoding API.
 - **Where it is kept.** Pasted in the page, the key stays in that browser (`localStorage`, `arah.googleKey`) and never reaches Git. For a site you publish, put it in `map-config.js`; anyone can read it there, so first restrict it to your own web address in Google Cloud.

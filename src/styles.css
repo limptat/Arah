@@ -303,7 +303,8 @@
   .range::-webkit-slider-thumb { @apply size-4 cursor-pointer appearance-none rounded-full border-2 border-white bg-sea shadow-md shadow-shade/40; }
   .range::-moz-range-thumb { @apply size-4 cursor-pointer rounded-full border-2 border-white bg-sea shadow-md shadow-shade/40; }
 
-  /* Colour-mode switch: two icon buttons, the current mode is pressed. Wired up by theme.js. */
+  /* Colour-mode switch: two icon buttons, the current mode is pressed. Wired up by theme.js.
+     The same pill turns Google Maps off and on in the account menu (home.js). */
   .mode-switch {
     @apply inline-flex shrink-0 items-center gap-0.5 rounded-full border border-ice/[0.08] bg-ice/[0.03] p-0.5 light:border-ice/12 light:bg-trench;
   }
@@ -346,7 +347,7 @@
   .account-menu { @apply w-72 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain; scrollbar-width: thin; }
   .role-group { break-inside: avoid; }
   @media (min-width: 40rem) and (max-height: 52rem) {
-    .account-menu { @apply w-[35rem]; }
+    .account-menu:has(.role-list) { @apply w-[35rem]; }
     .role-list { @apply columns-2 gap-x-1; }
   }
 

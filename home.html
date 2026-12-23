@@ -104,11 +104,11 @@
 
     <section class="popup float" data-popup="layers" hidden aria-label="Map layers"></section>
     <section class="popup float" data-popup="report" hidden aria-label="Report something on the road"></section>
-    <section class="menu account-menu absolute z-40 p-2" id="account" data-popup="account" hidden aria-label="Your account" style="top: 3.75rem; left: calc(var(--deck) - 17.25rem)"></section>
+    <section class="menu account-menu absolute z-40 p-2" id="account" data-popup="account" hidden aria-label="Your account" style="top: 3.75rem; left: min(var(--deck) - 17.25rem, 100vw - 18.75rem)"></section>
 
     <!-- Foot of the map: scale, and what kind of map this is -->
     <div class="map-foot pointer-events-none absolute right-3 z-10 flex items-end gap-3 text-xs font-medium text-ice/70">
-      <button type="button" class="map-kind tap pointer-events-auto" data-do="google">Demo city, sample data</button>
+      <button type="button" class="map-kind tap pointer-events-auto" data-do="google:on">Demo city, sample data</button>
       <span class="flex flex-col items-center gap-1 rounded-md bg-trench/85 px-2 py-1 tabular-nums"><span data-scale-text></span><span class="scale" data-scale></span></span>
     </div>
 
@@ -163,7 +163,7 @@
         </div>
 
         <div data-when="sealed">
-          <p class="mt-2 text-sm leading-relaxed text-ice/75">Google Maps can’t load in this preview on claude.ai, so it shows the demo city. Open ARAH from your folder or your own website, then connect Google Maps from this same menu.</p>
+          <p class="mt-2 text-sm leading-relaxed text-ice/75">Google Maps can’t load in this preview on claude.ai, so it shows the demo city. Open ARAH from your folder or your own website, then turn Google Maps on from this same menu.</p>
           <div class="mt-6 flex justify-end"><button type="button" class="btn btn-primary" data-do="close-dialog">OK</button></div>
         </div>
       </form>
