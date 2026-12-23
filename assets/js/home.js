@@ -417,9 +417,9 @@
   function drawAccount() {
     const mode = (k, l, ic) => `<button type="button" data-set-mode="${k}" aria-pressed="${colorMode.get() === k}" aria-label="${l}">${icon(ic, 'size-4')}</button>`;
     $('[data-popup="account"]').innerHTML = `<div class="flex items-center gap-3 px-2.5 pt-2 pb-3"><span class="grid size-10 place-items-center rounded-full bg-sea text-sm font-semibold text-white">${esc(S.initials)}</span><span class="min-w-0"><span class="block truncate text-sm font-semibold">${esc(S.fullName)}</span><span class="block text-[13px] text-ice/60">${S.demo ? 'Demo account' : 'Signed in'}</span></span></div>
-      <div class="border-y border-ice/[0.07] py-1 light:border-ice/10"><div class="flex items-center gap-3 px-2.5 py-2"><span class="flex-1 text-sm font-medium">Colour mode</span><span class="mode-switch" role="group" aria-label="Colour mode">${mode('light', 'Light mode', 'sun')}${mode('dark', 'Dark mode', 'moon')}</span></div></div>
-      <button type="button" class="menu-item mt-1" data-do="google">${icon('map', 'size-4')}<span class="flex-1">Google Maps</span><span class="text-[13px] font-normal text-ice/60">${live ? 'On' : 'Off'}</span></button>
-      <button type="button" class="menu-item" data-do="sign-out">${icon('log-out', 'size-4')}Sign out</button>`;
+      <div class="border-y border-ice/[0.07] py-1 light:border-ice/10"><button type="button" class="menu-item" data-do="google">${icon('map', 'size-4')}<span class="flex-1">Google Maps</span><span class="text-[13px] font-normal text-ice/60">${live ? 'On' : 'Off'}</span></button>
+        <div class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-ice/80 light:text-ice/85">${icon('contrast', 'size-4')}<span class="flex-1">Mode</span><span class="mode-switch" role="group" aria-label="Mode">${mode('light', 'Light mode', 'sun')}${mode('dark', 'Dark mode', 'moon')}</span></div></div>
+      <button type="button" class="menu-item mt-1" data-do="sign-out">${icon('log-out', 'size-4')}Sign out</button>`;
   }
 
   /* ── Everything you can press ───────────────────────────────────────────── */
