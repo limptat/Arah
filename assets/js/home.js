@@ -19,11 +19,7 @@
   const { city: C, icon, turnIcon, colorMode, session, google: G } = ARAH;
 
   /* ── Google Maps or the demo city ───────────────────────────────────────── */
-  // Turned off in the account menu ('user') is remembered in this browser, and the key is kept. A key Google refused ('key', then 'refused') counts for this tab only
-  const OFF = 'arah.googleOff', off = {
-    get() { try { return sessionStorage.getItem(OFF) || localStorage.getItem(OFF); } catch { return ''; } },
-    set(v) { try { sessionStorage.removeItem(OFF); localStorage.removeItem(OFF); if (v) (v === 'user' ? localStorage : sessionStorage).setItem(OFF, v); return true; } catch { return false; } },
-  };
+  const OFF = 'arah.googleOff', off = { get() { try { return sessionStorage.getItem(OFF); } catch { return ''; } }, set(v) { try { if (v) sessionStorage.setItem(OFF, v); else sessionStorage.removeItem(OFF); return true; } catch { return false; } } };
   let live = false, missed = off.get() || '';                // missed: why there is no Google map although there is a key
   // Google refused the key: open again on the demo city, and say so
   addEventListener('arah:google-failed', () => { if (live && off.set('key')) location.reload(); });
@@ -419,13 +415,10 @@
   }
   function drawReport() { $('[data-popup="report"]').innerHTML = `${head('What’s on the road?')}<div class="grid grid-cols-3 gap-2">${Object.entries(REPORT).map(([k, [t, ic, tone]]) => `<button type="button" class="act h-auto min-h-[5.25rem] px-1 text-center leading-tight text-balance" data-do="report:${k}"><span class="text-${tone}">${icon(ic, 'size-6')}</span>${t}</button>`).join('')}</div><p class="note mt-3">${live ? 'Goes on your map, where you are now.' : 'Goes on the map where you are now, for other drivers to see.'}</p>`; }
   function drawAccount() {
-    // Google Maps and Mode are the same row: an icon, a name and a pill of two icon buttons, the chosen one pressed
-    const pick = (attr, on, l, ic) => `<button type="button" ${attr} aria-pressed="${on}" aria-label="${l}">${icon(ic, 'size-4')}</button>`;
-    const row = (ic, name, two) => `<div class="flex items-center gap-2.5 px-2.5 py-1.5 text-sm font-medium text-ice/80 light:text-ice/85">${icon(ic, 'size-4')}<span class="flex-1">${name}</span><span class="mode-switch" role="group" aria-label="${name}">${two}</span></div>`;
-    const mode = (k, l, ic) => pick(`data-set-mode="${k}"`, colorMode.get() === k, l, ic);
+    const mode = (k, l, ic) => `<button type="button" data-set-mode="${k}" aria-pressed="${colorMode.get() === k}" aria-label="${l}">${icon(ic, 'size-4')}</button>`;
     $('[data-popup="account"]').innerHTML = `<div class="flex items-center gap-3 px-2.5 pt-2 pb-3"><span class="grid size-10 place-items-center rounded-full bg-sea text-sm font-semibold text-white">${esc(S.initials)}</span><span class="min-w-0"><span class="block truncate text-sm font-semibold">${esc(S.fullName)}</span><span class="block text-[13px] text-ice/60">${S.demo ? 'Demo account' : 'Signed in'}</span></span></div>
-      <div class="border-y border-ice/[0.07] py-1 light:border-ice/10">${row('map', 'Google Maps', pick('data-do="google:off"', !live, 'Off: demo city', 'map-pin-off') + pick('data-do="google:on"', live, 'On', 'map-pin'))}
-        ${row('contrast', 'Mode', mode('light', 'Light mode', 'sun') + mode('dark', 'Dark mode', 'moon'))}</div>
+      <div class="border-y border-ice/[0.07] py-1 light:border-ice/10"><button type="button" class="menu-item" data-do="google">${icon('map', 'size-4')}<span class="flex-1">Google Maps</span><span class="text-[13px] font-normal text-ice/60">${live ? 'On' : 'Off'}</span></button>
+        <div class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-ice/80 light:text-ice/85">${icon('contrast', 'size-4')}<span class="flex-1">Mode</span><span class="mode-switch" role="group" aria-label="Mode">${mode('light', 'Light mode', 'sun')}${mode('dark', 'Dark mode', 'moon')}</span></div></div>
       <button type="button" class="menu-item mt-1" data-do="sign-out">${icon('log-out', 'size-4')}Sign out</button>`;
   }
 
@@ -469,13 +462,7 @@
     base: (b) => { S.base = b === (colorMode.get() === 'light' ? 'day' : 'night') ? null : b; m.setBase(b); drawLayers(); $(`[data-do="base:${b}"]`).focus(); }, layer: (k) => { m.toggle(k, !m.shown[k]); $(`[data-do="layer:${k}"]`).setAttribute('aria-checked', String(m.shown[k])); }, 'close-popup': () => closePopups(),
     report: (t) => { const p = drive ? { x: drive.p[0], y: drive.p[1] } : S.me, [title, ic, tone] = REPORT[t], r = { ...(live ? { type: t, title, icon: ic, tone, ago: 0, slow: 0, road: (drive ? seg(drive.d).name : S.me.road) || S.me.name } : report(t, p.x, p.y, 0, 0)), x: p.x, y: p.y, id: `r${Date.now()}` }; S.reports.unshift(r); drawReports(); closePopups(); if (S.view === 'explore') render(); toast(`${r.title} reported on ${r.road}. Thank you.`); },
     pref: (k) => { if (k === 'voice') { S.voice = !S.voice; keep.set('voice', S.voice); } else { S.tolls = !S.tolls; keep.set('tolls', S.tolls); if (S.view === 'route') openRoute({ push: false }); } syncOptions(); },
-    // On: straight to Google Maps when a key is saved, otherwise the window that asks for one (already on: the window with the key). Off: the demo city, with the key kept
-    google: (v) => {
-      if (v === 'off') { if (live && off.set('user')) location.reload(); return; }
-      if (!live && !G.sealed && G.key() && !['key', 'refused'].includes(missed)) { off.set(''); return location.reload(); }
-      closePopups(); connect();
-    },
-    'google-off': () => { G.setKey(''); off.set('user'); location.reload(); }, 'close-dialog': () => $('[data-connect]').close(),
+    google: () => { closePopups(); connect(); }, 'google-off': () => { G.setKey(''); off.set('user'); location.reload(); }, 'close-dialog': () => $('[data-connect]').close(),
     'sign-out': () => { session.clear(); location.href = colorMode.carry('login.html'); },
     end: () => endDrive(), 'alert-yes': () => drive?.accept?.(), 'alert-no': () => drive?.dismiss?.(), recentre: () => followAgain(),
   };
@@ -651,7 +638,7 @@
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ from: S.from && slim(S.from), to: S.to && slim(S.to), mode: S.mode }));
   const begin = (d) => { if (d?.to) { S.mode = d.mode; S.from = d.from?.id === 'me' ? S.me : d.from; S.to = d.to; openRoute(); } else open(first); };
   m.ready.then(() => { if (here(S.me)) m.you(S.me); drawReports(); scale(); if (hot?.ready) hot.ready(begin); else begin(hot?.data); $('[data-loading]').style.opacity = 0; setTimeout(() => $('[data-loading]').remove(), 500); window.ARAH.ready = true;
-    if (missed === 'key') { off.set('refused'); connect('Google didn’t accept this key. Check that it is copied whole, and that this page’s address is allowed for it.'); } else if (missed === 'offline') toast('Google Maps didn’t load, so this is the demo city. Check your connection and reload.', { ms: 7000 });
+    if (missed === 'key') { off.set('user'); connect('Google didn’t accept this key. Check that it is copied whole, and that this page’s address is allowed for it.'); } else if (missed === 'offline') toast('Google Maps didn’t load, so this is the demo city. Check your connection and reload.', { ms: 7000 });
     if (live) navigator.permissions?.query({ name: 'geolocation' }).then((p) => p.state === 'granted' && locate({ quiet: true, then: () => S.view === 'explore' && m.fly(S.me, 14.6) })).catch(() => {}); });
   addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== S.view && (V[v] || v === 'layers')) open(v); });
   window.ARAH.home = { S, m, open, live, get drive() { return drive; } };
