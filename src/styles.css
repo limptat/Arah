@@ -547,9 +547,8 @@
   .trip-join { @apply pointer-events-none absolute left-[19px] h-5 border-l-2 border-dotted border-ice/30; top: calc(2.75rem - 0.6rem); }
 
   /* Voice guidance and Avoid tolls, right after the destination */
-  .trip-options { @apply mt-2 grid grid-cols-2; }
-  .trip-option { @apply flex h-9 items-center justify-between gap-2 px-2 text-[13px] font-medium text-ice/80; }
-  .trip-option + .trip-option { @apply border-l border-ice/[0.08] pl-3.5 light:border-ice/12; }
+  .trip-options { @apply mt-2 flex flex-wrap items-center gap-x-6; }
+  .trip-option { @apply flex h-9 items-center gap-2.5 text-[13px] font-medium text-ice/80 first:pl-1; }
 
   /* The sheet: head, scrolling body, foot with the main action */
   .sheet { @apply flex min-h-0 shrink flex-col overflow-hidden; }
