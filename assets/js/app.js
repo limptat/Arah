@@ -1,10 +1,8 @@
 /* ──────────────────────────────────────────────────────────────────────────
    ARAH — shared app code (prototype)
 
-   Loaded on every page after theme.js. For now the platform is the login page only, so this holds
-   just what the login page needs: the demo seats and the session. The app shell (header, menus,
-   toasts, tooltips that flip to fit) joins it when the first workspace page is built, the same way
-   as on Smart GeoRisk and AIROV.
+   Loaded on every page after theme.js: the demo seats and the session, which the login page writes and the
+   map page (home.html) reads.
 
    Angular mapping
      ROLE_LABEL, ROLES → a Role type and a ROLE_LABEL record in the auth feature

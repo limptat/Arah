@@ -27,6 +27,10 @@
 
 @source "../*.html";
 @source "../assets/js";
+/* Classes home.js puts together from a tone (ok, warn, alert, info) */
+@source inline("text-{ok,warn,alert,info}");
+@source inline("bg-{ok,warn,alert}-mark");
+@source inline("bg-{ok,warn,alert,info}/[0.13]");
 
 /* light: applies in light mode, but not inside an element forced to dark. */
 @custom-variant light (&:where([data-color-mode="light"], [data-color-mode="light"] *):not(:where([data-color-mode="dark"], [data-color-mode="dark"] *)));
@@ -45,6 +49,10 @@
   font-weight: 100 800;
   font-display: swap;
 }
+
+/* The same Archivo under two more names: the map library picks a label's weight from the font's name. */
+@font-face { font-family: "Archivo Medium"; src: url("../fonts/archivo-variable.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Archivo Semibold"; src: url("../fonts/archivo-variable.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 
 /* Colour tokens — dark-mode values. Light-mode values are in @layer base below.
    "static" keeps every token in the CSS, so scripts can use var(--color-…). */
@@ -503,6 +511,182 @@
 /* Light mode: live dots are graphics, not text, so they take the brighter mark green rather than the text-safe --color-ok. */
 :is(.pill-live, .text-ok) .live-dot:not(.text-abyss):where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)),
 .live-dot.text-ok:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: var(--color-ok-mark); }
+
+/* ── Workspace: the map and what floats on it (home.html) ───────────────────
+   One full-screen map. On the left the deck: the route card (from, to) and the sheet with the current screen.
+   On the right the map tools. While driving the deck leaves and the drive display takes over.
+   Below 768px the sheet comes up from the bottom, with the three places of the app in a dock under it. */
+@layer components {
+  /* The page: exactly the window, never scrolling */
+  .app { @apply relative h-dvh overflow-hidden bg-abyss; --deck: 24.5rem; --gap: 0.75rem; --dock: 0px; }
+  /* The map, behind everything. A ring shows when it has keyboard focus */
+  .app-map { @apply absolute inset-0; }
+  .app-map canvas { @apply outline-none; }
+  .app-map:has(canvas:focus-visible)::after { content: ""; @apply pointer-events-none absolute inset-0 z-10 outline-2 -outline-offset-4 outline-electric; }
+
+  /* What floats over the map: solid panels, so text never sits on streets */
+  .float { @apply rounded-2xl border border-ice/[0.09] bg-trench shadow-xl shadow-shade/35 light:border-ice/10 light:shadow-lg light:shadow-shade/25; }
+  .deck { @apply pointer-events-none absolute inset-y-0 left-0 z-20 flex flex-col transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none; padding: var(--gap); gap: var(--gap); width: calc(var(--deck) + var(--gap) * 2); }
+  .deck > * { @apply pointer-events-auto; }
+
+  /* From and to: two lines joined by the route between them */
+  .trip-fields { @apply relative rounded-xl border border-ice/10 bg-abyss/60 transition-[border-color,box-shadow] focus-within:border-electric focus-within:ring-4 focus-within:ring-electric/15 light:border-ice/15; }
+  .trip-row { @apply flex h-11 items-center gap-3 pr-1 pl-3.5; }
+  .trip-row + .trip-row { @apply border-t border-ice/[0.07] light:border-ice/10; }
+  .trip-input { @apply h-full min-w-0 flex-1 bg-transparent text-[15px] font-medium text-ice outline-none placeholder:font-normal placeholder:text-ice/50 light:placeholder:text-ice/60; text-overflow: ellipsis; }
+  .trip-dot { @apply size-3 shrink-0 rounded-full border-[3px] border-ice; }
+  .trip-dot-to { @apply rounded-[3px] border-electric light:border-sea; }
+  .trip-join { @apply pointer-events-none absolute left-[19px] h-5 border-l-2 border-dotted border-ice/30; top: calc(2.75rem - 0.6rem); }
+
+  /* The sheet: head, scrolling body, foot with the main action */
+  .sheet { @apply flex min-h-0 shrink flex-col overflow-hidden; }
+  .sheet-body { @apply min-h-0 flex-1 overflow-y-auto overscroll-contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-ice) 15%, transparent) transparent; }
+  .sheet-foot { @apply border-t border-ice/[0.07] p-3 light:border-ice/10; }
+  .sheet-foot:empty { @apply hidden; }
+  .sheet-grip { @apply hidden; }
+  .sheet-title { @apply text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-balance [font-stretch:112%]; }
+  [data-heading] { @apply outline-none; }
+  .section-title { @apply text-[15px] font-semibold text-ice; }
+
+  /* Explore, Saved, Trips */
+  .app-tabs { @apply flex gap-1 border-b border-ice/[0.07] px-3 light:border-ice/10; }
+  .app-tab { @apply relative flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 text-sm font-medium text-ice/60 transition-colors outline-offset-[-6px] hover:text-ice focus-visible:outline-2 focus-visible:outline-electric
+             after:absolute after:inset-x-4 after:-bottom-px after:h-0.5 after:rounded-full after:bg-transparent aria-[current=page]:text-ice aria-[current=page]:after:bg-electric light:text-ice/70 light:aria-[current=page]:after:bg-sea; }
+
+  /* A place in a list */
+  .place-row { @apply flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors outline-offset-[-2px] hover:bg-ice/[0.05] focus-visible:outline-2 focus-visible:outline-electric aria-selected:bg-ice/[0.07]; }
+  .place-row.is-lit { @apply bg-ice/[0.05]; }
+  .cat-icon { @apply grid size-10 shrink-0 place-items-center rounded-xl; color: var(--cat); background-color: color-mix(in oklab, var(--cat) 14%, transparent); }
+  [data-color-mode="light"] .cat-icon { color: var(--cat-day); background-color: color-mix(in oklab, var(--cat-day) 10%, transparent); }
+  .cat-tile { @apply flex cursor-pointer flex-col items-center gap-1.5 rounded-xl px-0.5 py-2.5 text-[13px] font-medium text-ice/80 transition-colors outline-offset-[-2px] hover:bg-ice/[0.05] hover:text-ice focus-visible:outline-2 focus-visible:outline-electric; }
+
+  /* Home and Work: one tap to a route */
+  .quick { @apply flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-ice/[0.09] bg-ice/[0.03] p-3 text-left transition-colors outline-offset-2 hover:border-ice/20 hover:bg-ice/[0.06] focus-visible:outline-2 focus-visible:outline-electric light:border-ice/12 light:bg-transparent; }
+
+  /* Actions on a place */
+  .act { @apply flex h-[4.25rem] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-ice/[0.09] bg-ice/[0.04] text-[13px] font-semibold text-ice transition-colors outline-offset-2 hover:border-ice/20 hover:bg-ice/[0.08] focus-visible:outline-2 focus-visible:outline-electric aria-pressed:text-electric light:border-ice/15 light:bg-transparent light:hover:bg-ice/[0.04] light:aria-pressed:text-sea; }
+  .act-main { @apply border-sea bg-sea text-white hover:border-[#0A78F2] hover:bg-[#0A78F2] light:border-sea light:bg-sea light:hover:bg-[#0A78F2]; }
+  .fact { @apply flex min-h-12 items-center gap-3 py-2 text-sm text-ice/85; }
+  .fact + .fact { @apply border-t border-ice/[0.06] light:border-ice/10; }
+
+  /* Ways to travel, and the routes */
+  .modes { @apply grid grid-cols-4 gap-1 rounded-xl bg-ice/[0.05] p-1; }
+  .mode { @apply flex cursor-pointer flex-col items-center gap-0.5 rounded-lg py-1.5 text-[13px] font-medium text-ice/65 tabular-nums transition-colors outline-offset-1 hover:text-ice focus-visible:outline-2 focus-visible:outline-electric aria-checked:bg-hull aria-checked:text-ice aria-checked:shadow-sm aria-checked:shadow-shade/40 light:text-ice/75; }
+  .route-card { @apply block w-full cursor-pointer rounded-xl border border-ice/[0.09] px-4 py-3.5 text-left transition-colors outline-offset-2 hover:border-ice/25 focus-visible:outline-2 focus-visible:outline-electric aria-checked:border-electric aria-checked:bg-sea/[0.14] light:border-ice/15 light:aria-checked:border-sea light:aria-checked:bg-sea/[0.06]; }
+  .flow { @apply flex h-1.5 gap-px overflow-hidden rounded-full; }                    /* the traffic along a route, end to end */
+  .flow > i { @apply block h-full bg-electric/70 light:bg-sea/70; }
+  .flow > i[data-j="1"] { @apply bg-warn-mark; }
+  .flow > i[data-j="2"] { @apply bg-alert-mark; }
+  .leave { @apply flex flex-1 cursor-pointer flex-col items-center justify-end gap-1.5 rounded-lg pt-1 text-xs text-ice/60 tabular-nums outline-offset-1 focus-visible:outline-2 focus-visible:outline-electric; }
+  .leave > i { @apply block w-full rounded-t-[4px] bg-ice/15 transition-colors; }
+  .leave:hover > i { @apply bg-ice/25; }
+  .leave[aria-checked="true"] { @apply font-semibold text-ice; }
+  .leave[aria-checked="true"] > i { @apply bg-electric light:bg-sea; }
+
+  /* Map tools */
+  .tools { @apply absolute right-3 z-20 flex flex-col gap-2; top: 0.75rem; }
+  .tool-group { @apply flex flex-col rounded-xl border border-ice/[0.09] bg-trench shadow-lg shadow-shade/30 light:border-ice/10 light:shadow-shade/20; }
+  .tool { @apply grid size-11 cursor-pointer place-items-center rounded-xl text-ice/80 transition-colors outline-offset-[-3px] hover:bg-ice/[0.07] hover:text-ice focus-visible:outline-2 focus-visible:outline-electric aria-pressed:text-electric aria-expanded:text-electric light:aria-pressed:text-sea light:aria-expanded:text-sea; }
+  .popup { @apply absolute z-30 w-80 overflow-y-auto overscroll-contain p-4 transition-[opacity,translate] duration-150 ease-out starting:translate-x-1 starting:opacity-0 motion-reduce:transition-none; right: 4.25rem; top: 0.75rem; max-height: calc(100dvh - 1.5rem); scrollbar-width: thin; }
+  .base { @apply cursor-pointer text-center text-[13px] font-medium text-ice/70 outline-none aria-checked:text-ice; }
+  .base > span { @apply mb-1.5 block overflow-hidden rounded-lg border-2 border-ice/12 transition-colors; }
+  .base:hover > span { @apply border-ice/30; }
+  .base:focus-visible > span { @apply outline-2 outline-offset-2 outline-electric; }
+  .base[aria-checked="true"] > span { @apply border-electric light:border-sea; }
+
+  /* On the map: you, start, destination, places, reports, the arrow */
+  .you-dot { @apply relative grid size-5 place-items-center; }
+  .you-dot > i { @apply absolute inset-0 rounded-full bg-electric/40 motion-safe:animate-beacon; }
+  .you-dot > b { @apply relative size-[18px] rounded-full border-[3px] border-white bg-sea shadow-md shadow-black/40; }
+  .start-dot { @apply size-4 rounded-full border-4 border-[#06101C] bg-white ring-2 ring-white; }
+  .map-pin { @apply pointer-events-none drop-shadow-[0_6px_6px_rgb(0_0_0/0.35)]; }
+  .pin-body { fill: #026BE3; stroke: #fff; stroke-width: 2.5; }
+  .pin-hole { fill: #fff; }
+  .map-pin-drop > svg { animation: pin-drop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+  .cat-pin { @apply relative flex size-8 cursor-pointer items-center justify-center rounded-full border-2 bg-[#0B1726] shadow-lg shadow-black/40 outline-offset-2 transition-[scale,background-color,color] focus-visible:outline-2 focus-visible:outline-electric; color: var(--cat); border-color: var(--cat); }
+  .cat-pin > span { @apply pointer-events-none absolute top-full left-1/2 mt-1.5 hidden -translate-x-1/2 rounded-md bg-ice px-2 py-1 text-xs font-medium whitespace-nowrap text-abyss shadow-lg; }
+  .cat-pin.is-lit, .cat-pin:hover { @apply scale-125; background-color: var(--cat); color: #06101C; }
+  .cat-pin.is-lit > span, .cat-pin:hover > span { @apply block scale-[0.8]; }
+  [data-base="day"] .cat-pin { background-color: var(--cat-day); border-color: #fff; color: #fff; }
+  .report-pin { @apply grid size-8 cursor-pointer place-items-center rounded-lg border-2 border-white bg-warn-mark text-[#0B1220] shadow-lg shadow-black/40 outline-offset-2 focus-visible:outline-2 focus-visible:outline-electric; }
+  .report-pin[data-tone="alert"] { @apply bg-[#DC2626] text-white; }
+  .report-pin[data-tone="info"] { @apply bg-[#4F46E5] text-white; }
+  .no-reports .report-pin { @apply hidden; }
+  .nav-marker { @apply size-24; }
+  .nav-halo { fill: rgb(0 204 255 / 0.22); }
+  .nav-ring { fill: #026BE3; stroke: #fff; stroke-width: 3; }
+  .nav-arrow { fill: #fff; }
+
+  /* A place's picture: the buildings around it, the place itself lit */
+  .pic { background: linear-gradient(#0D1C30, #0F2238); --road: #2C4363; --wall: #14253C; --roof: #20354F; --line: #0C1828; }
+  .pic-road { fill: none; stroke: var(--road); stroke-linecap: round; stroke-linejoin: round; }
+  .pic-road[data-c="0"], .pic-road[data-c="1"], .pic-road[data-c="2"] { stroke: #3A5A88; }
+  .pic-green { fill: #13352F; } .pic-water { fill: #0B3157; }
+  .pic-wall { fill: var(--wall); } .pic-roof { fill: var(--roof); fill-rule: evenodd; stroke: var(--line); stroke-width: 0.6; }
+  .is-me .pic-wall { fill: #014CA3; } .is-me .pic-roof { fill: #00CCFF; stroke: #B9F0FF; }
+  .pic-spot { fill: rgb(0 204 255 / 0.25); stroke: #00CCFF; stroke-width: 2.5; }
+  [data-color-mode="light"] .pic { background: linear-gradient(#E3ECF5, #EDF3F8); --road: #FFFFFF; --wall: #B6C6D8; --roof: #D5E0EB; --line: #C0CEDD; }
+  [data-color-mode="light"] .pic :is(.pic-road[data-c="0"], .pic-road[data-c="1"], .pic-road[data-c="2"]) { stroke: #FFFFFF; }
+  [data-color-mode="light"] .pic-green { fill: #CBE7D3; } [data-color-mode="light"] .pic-water { fill: #B3D9F4; }
+  [data-color-mode="light"] .is-me .pic-wall { fill: #00338F; } [data-color-mode="light"] .is-me .pic-roof { fill: #026BE3; stroke: #9CC8FF; }
+
+  /* Haze at the horizon, so the far city falls back and the turn stands out */
+  .drive-haze { @apply pointer-events-none absolute inset-x-0 top-0 z-10 h-[34%]; background: linear-gradient(to bottom, color-mix(in oklab, var(--color-abyss) 92%, transparent), color-mix(in oklab, var(--color-abyss) 55%, transparent) 45%, transparent); }
+
+  /* Driving. The turn is the largest thing on the screen, then when you arrive. Always dark or brand blue, day or night. */
+  .drive-top { @apply absolute z-30 flex flex-col gap-2; top: 0.75rem; left: 0.75rem; width: min(26rem, calc(100vw - 1.5rem)); }
+  .turn { @apply overflow-hidden rounded-2xl bg-signature text-white shadow-2xl shadow-black/40; }
+  .turn-dist { @apply text-[2.375rem] leading-none font-semibold tracking-[-0.02em] tabular-nums [font-stretch:112%]; }
+  .lane { @apply grid h-9 flex-1 place-items-center rounded-md text-white/35; }
+  .lane.is-on { @apply bg-white/15 text-white; }
+  .drive-bar { @apply absolute z-30 rounded-2xl border border-ice/10 bg-trench shadow-2xl shadow-shade/50; bottom: 0.75rem; left: 50%; translate: -50% 0; width: min(34rem, calc(100vw - 1.5rem)); }
+  .speed { @apply absolute z-30 flex items-center gap-2; left: 0.75rem; bottom: 0.75rem; }
+  .speed-now { @apply grid size-[4.5rem] content-center justify-items-center rounded-2xl border border-ice/10 bg-trench shadow-xl shadow-shade/40; }
+  .speed-now[data-over="true"] { @apply border-alert/60 text-alert; }
+  .speed-limit { @apply grid size-12 place-items-center rounded-full border-[5px] border-[#D62839] bg-white text-lg font-bold text-[#0B1220] tabular-nums; }
+  .street-now { @apply absolute left-1/2 z-20 max-w-[min(22rem,70vw)] -translate-x-1/2 truncate rounded-full bg-[#06101C]/85 px-4 py-1.5 text-sm font-semibold text-white; bottom: 7.75rem; }
+
+  /* A short message at the top of the map, with Undo when there is something to undo */
+  .map-toast { @apply absolute left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-xl bg-ice py-2.5 pr-3 pl-4 text-sm font-medium text-abyss shadow-xl shadow-shade/40 transition-[opacity,translate] duration-200 starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none; top: 1rem; width: max-content; max-width: calc(100vw - 1.5rem); }
+  .map-toast .link { @apply text-[#026BE3] light:text-[#7CC4FF]; }
+  /* The map's scale bar */
+  .scale { @apply h-1.5 border-x-2 border-b-2 border-current; }
+
+  /* Explore, Saved and Trips at the bottom of a phone */
+  .dock { @apply hidden; }
+
+  /* Phones and small tablets */
+  @media (width < 48rem) {
+    .app { --deck: 100vw; --dock: calc(3.75rem + env(safe-area-inset-bottom)); }
+    .deck { @apply inset-x-0 w-auto; padding: 0; gap: 0; }
+    .deck > .route-panel { @apply absolute; inset: 0.625rem 0.625rem auto; }
+    .deck > .sheet { @apply absolute inset-x-0 rounded-b-none border-x-0 border-b-0; bottom: var(--dock); height: var(--sheet, 50dvh); transition: height 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .deck > .sheet.is-dragging { transition: none; }
+    .sheet-grip { @apply grid h-6 w-full shrink-0 cursor-grab touch-none place-items-center outline-offset-[-4px] focus-visible:outline-2 focus-visible:outline-electric; }
+    .sheet-grip::before { content: ""; @apply h-1 w-10 rounded-full bg-ice/25; }
+    .app-tabs { @apply hidden; }
+    .dock { @apply absolute inset-x-0 bottom-0 z-20 flex border-t border-ice/[0.07] bg-trench light:border-ice/10; height: var(--dock); padding-bottom: env(safe-area-inset-bottom); }
+    .dock .app-tab { @apply h-full flex-col gap-1 text-xs after:hidden aria-[current=page]:text-electric light:aria-[current=page]:text-sea; }
+    .tools { top: calc(var(--card, 11rem) + 1.25rem); right: 0.625rem; z-index: 10; }
+    .drive .tools { z-index: 20; }
+    .tools :is(.tool-zoom, [data-tool="tilt"], [data-tool="north"]) { @apply hidden; }
+    .drive .tools { top: 17.75rem; }
+    .popup { inset: auto 0.625rem calc(var(--dock) + 0.625rem); width: auto; max-height: 70dvh; }
+    .map-foot { display: none !important; }
+    .drive-bar { bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+    .speed { bottom: calc(8.25rem + env(safe-area-inset-bottom)); }
+    .street-now { bottom: calc(8.75rem + env(safe-area-inset-bottom)); left: calc(50% + 2.5rem); max-width: 48vw; }
+    [data-view="route"] .deck > .route-panel .app-head, [data-view="search"] .deck > .route-panel .app-head { display: none !important; }
+  }
+  @media (width < 48rem) and (height < 34rem) { .street-now { @apply hidden; } }
+
+  /* While driving, only the drive display is on the map */
+  .app[data-view="drive"] .deck { @apply pointer-events-none -translate-x-6 opacity-0; }
+  .app[data-view="drive"] .deck > * { @apply pointer-events-none; }
+  .app[data-view="drive"] :is(.dock, .map-foot, .tools-browse) { display: none !important; }
+  .app:not([data-view="drive"]) .drive { @apply hidden; }
+}
+@keyframes pin-drop { from { transform: translateY(-26px); opacity: 0; } }
 
 /* ── Login: the city behind the brand panel ─────────────────────────────────
    ARAH's brand moment: an original city at night (not a real place), its map seen in a navigation tilt, quiet and exact.

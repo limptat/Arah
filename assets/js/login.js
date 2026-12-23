@@ -5,13 +5,13 @@
      signin = fb.group({ username: ['', Validators.required], password: ['', Validators.required] });
      demo = fb.group({ role: ['driver' as Role] });
        // type Role = 'driver' | 'dispatcher' | 'fleet-manager' | 'viewer'
-   Sign in → AuthService.signIn(username, password) → router.navigate(['/home'])   (the workspace, still to be built)
-   Demo    → AuthService.signInDemo(role)           → router.navigate(['/home'])
+   Sign in → AuthService.signIn(username, password) → router.navigate(['/map'])   (home.html)
+   Demo    → AuthService.signInDemo(role)           → router.navigate(['/map'])
    The city is SVG + CSS; the traffic and the routes on it are moved by the code below
    (src/styles.css, "Login: the city"): nothing to port but markup and this directive.
 
    Prototype only: any username and password sign in, except the password "wrong", which shows the error.
-   Signing in shows a "You're signed in" view, because the platform is the login page for now.
+   Signing in, or entering the demo, opens the map (home.html).
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
   // The city: ships and a ferry move in the harbour, a train runs on the railway, traffic lights glide along the arterials and the expressway, and one route after another is drawn turn by
@@ -467,11 +467,10 @@
   });
 
   /* ── Signed in ───────────────────────────────────────────────────────── */
-  // Prototype only: the workspace isn't built yet, so the panel says so. Later: window.location.href = 'home.html'.
-  function done(name) {
-    views.done.querySelector('[data-done-name]').textContent = name;
+  // On to the map. The "You're signed in" view (data-view="done") stays in the page, unused.
+  function done() {
     fields.password.value = '';
-    show('done');
+    location.href = ARAH.colorMode.carry('home.html');
   }
   document.querySelector('[data-sign-out]').addEventListener('click', () => {
     ARAH.session.clear();

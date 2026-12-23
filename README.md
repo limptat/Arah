@@ -2,31 +2,37 @@
 
 This is a clickable prototype of **ARAH**, ASH's road navigation platform. It is built with HTML and Tailwind CSS v4, the same way as Smart GeoRisk and AIROV, and is set up so the pages can be moved to Angular later.
 
-The name ARAH is Malay for "direction". The platform is for planning routes and navigating them live: turn-by-turn directions with live traffic, every trip followed on one map, and arrivals on time. For now the prototype is **the login page only**; the workspace is the next part to be built.
+The name ARAH is Malay for "direction". The platform is for planning routes and navigating them live: turn-by-turn directions with live traffic, every trip followed on one map, and arrivals on time. The prototype has the login page and **the map**, one page with every screen after sign-in.
 
 The name is written in capitals, **ARAH**, as the wordmark is.
 
 ## Open it
 
-Double-click `index.html` (or `login.html`). Everything works offline from the folder. You don't need a server, internet access or a build step.
+Double-click `index.html` (or `login.html`, or `home.html` for the map). Everything works offline from the folder, the map too. You don't need a server, internet access or a build step.
 
 ## Pages
 
 | Page | What it covers |
 | --- | --- |
-| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo**, which goes straight in with no seat to pick. Signing in shows *You're signed in* (the workspace isn't built yet), with *Sign out*. The brand panel is **the city**. |
+| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo**, which goes straight in with no seat to pick. Either way the map opens. The brand panel is **the city**. |
+| `home.html` | **The map**: every screen after sign-in, over one live 3D city map. See *The map page* below. |
 
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The login page always opens in dark, also when you come from the ASH website in light mode. A switch made there holds in that tab.
 - Watch the brand panel. The street map draws in, traffic lights glide along the main roads and the expressway, and one after another a route is drawn turn by turn from a *you are here* dot to a location pin with its time and distance. Then the navigation arrow drives it with a fading trail, and the destination pings.
 - Sign in with any username and the password `wrong` to see the error. Leave a field empty to see its message. Turn on Caps Lock in the password field.
 - Choose **Explore the demo** to go straight in.
+- On the map: type *pantai* in **Where to?**, or tap anywhere on the map, then **Directions** and **Start navigation**. Press **×1** to drive faster. On the way to *Pantai Senja* a faster way is offered.
+- Tap a category (Petrol, Food, EV …), move the map and press **Search this area**.
+- Open **Map layers** for day, night and satellite, and turn on **3D view** under it.
 - Narrow the window below 1024 px: the city becomes a slim banner above the form.
 
 **Prototype-only behaviour** (remove or replace for production)
-- Any username and password sign in, except the password `wrong`. Signing in, or entering the demo, shows *You're signed in* in the entry panel instead of opening the workspace (`done()` in `login.js`; later `home.html`).
+- Any username and password sign in, except the password `wrong`. Signing in, or entering the demo, opens `home.html` (`done()` in `login.js`).
 - The session (`sessionStorage`, `arah.session`) holds the username, or that it is the demo. The colour mode chosen on the login page is kept in the same way, for that tab.
-- The city is an original street network, not a real place: generated once and drawn as a still picture. Ring roads and radial roads divide it into districts, and each district has its own street pattern (city grid, long residential blocks, old town, suburbs with curving streets, industrial blocks). Every road connects: there are no dead ends, a road follows each bank of the river and circles the park, and the only ends are at the edge of the picture. The routes are real shortest paths along its streets; times assume 28 km/h in town, with 1 map unit ≈ 1.67 m.
+- The map is an original city too, with invented places, ratings, phone numbers, traffic and reports. Its streets are one connected network and every route on it is a real shortest path. *My location*, Home and Work are fixed sample points, and the drive is a demo drive (no GPS). Saved and recent places are kept in this browser (`localStorage`, `arah.saved`, `arah.recent`).
+- "Satellite" is drawn from the same data, because the prototype works offline and carries no imagery.
+- The login page's city is an original street network, not a real place: generated once and drawn as a still picture. Ring roads and radial roads divide it into districts, and each district has its own street pattern (city grid, long residential blocks, old town, suburbs with curving streets, industrial blocks). Every road connects: there are no dead ends, a road follows each bank of the river and circles the park, and the only ends are at the edge of the picture. The routes are real shortest paths along its streets; times assume 28 km/h in town, with 1 map unit ≈ 1.67 m.
 
 **Assumptions to confirm**
 - ARAH is a **road** navigation platform in the ASH family (it shares the ASH colours, and its logo is Sea Blue and Electric Cyan).
@@ -39,16 +45,22 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 platform/
 ├─ index.html            → redirects to login.html
 ├─ login.html
+├─ home.html             the map: every screen after sign-in
 ├─ src/styles.css        ← the single source of styles (design tokens + shared components)
 ├─ assets/
 │  ├─ css/arah.css       ← compiled from src/styles.css (don't edit by hand)
 │  ├─ fonts/             Archivo (UI), JetBrains Mono (IDs, coordinates, distances, map labels)
 │  ├─ img/               arah-logo.svg (light), arah-logo-reversed.svg (dark), arah-symbol.svg (light), arah-symbol-reversed.svg (dark), favicon.svg
-│  ├─ vendor/            third-party scripts, when a page needs one (empty for now, as on Smart GeoRisk)
+│  ├─ data/city-data.js  the city: streets, buildings, water, parks, places (generated; don't edit by hand)
+│  ├─ vendor/maplibre/   MapLibre GL JS 5.24.2 (BSD-3-Clause), which draws the map
 │  └─ js/
 │     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice and takes it along
 │     ├─ app.js          the demo seats and the session (the app shell joins it with the first workspace page)
-│     └─ login.js        the city's traffic and routes, sign in, the demo seats
+│     ├─ login.js        the city's traffic and routes, sign in, the demo seats
+│     ├─ icons.js        Lucide icons and the turn arrows
+│     ├─ city.js         the map data and what it answers: places, search, what is here, routes and steps
+│     ├─ map.js          the live map: night, day and satellite styles, layers, route, pins, the picture of a place
+│     └─ home.js         the screens of the map page and the demo drive
 └─ package.json          Tailwind build scripts
 ```
 
@@ -111,8 +123,31 @@ The token names describe a role, so in light mode `ice` is the dark text colour 
   - **Routes**: `login.js` starts one every 3.6 to 4.8 s (23 routes, real shortest paths along the streets, with one to five turns; never the same one twice in a row, three at most at once). A *you are here* dot (`.here`) pulses at the start while the route (`.route`) draws in turn by turn. A **location pin** with the ARAH symbol inside it (`.pin`) drops at the destination, with the **time and distance** above it (`.eta`, at 28 km/h). Then the **navigation arrow** (`.arrow`, solid Electric Cyan with a white edge and the ARAH chevron's notch, in a soft halo, `.arrow-halo`; Sea Blue by day) drives it. It lies on the road, drawn in map space and projected, and turns through the corners, easing off the start and into the stop, with a fading **trail** (`.trail`, a line with a gradient, bright at the arrow and fading behind it, over a wider, fainter copy for its glow). The destination **pings** (`.ping`), and the route fades. The next route always starts before the last one fades, so there is always one on the map.
   - Everything moves in map space and is projected each frame (requestAnimationFrame), so far things move slower and look smaller. The moving parts are sized in screen pixels and live in their own layer (`svg.roads-live`), so the map itself is never redrawn. With reduced motion the map is still: the traffic in place and one route half driven.
   - The map, the haze behind it and the scrim behind the headline follow the colour mode. At night the brand panel is a little deeper than the page (`#040C17`), so the map and the entry panel part clearly.
-- **The entry panel** shows two views: sign in, and signed in. A third, the demo seats, stays in the page but is not shown: *Explore the demo* skips it. `login.js` swaps them and moves focus to each view's heading.
+- **The entry panel** shows one view: sign in. Two more, the demo seats and *You're signed in*, stay in the page but are not shown: *Explore the demo* and signing in both open the map.
 - The entry panel fits the window, as on Smart GeoRisk and AIROV. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter. Side by side, the page is never shorter than 720px; in a shorter window the whole page scrolls.
+
+## The map page
+
+One full-screen map with a deck on the left (the route card on top, the sheet with the current screen under it) and the map tools on the right. While driving, the deck leaves and the drive display takes over. Below 768px the sheet comes up from the bottom (drag its grip) with Explore, Saved and Trips in a dock.
+
+| Address | Screen |
+| --- | --- |
+| `home.html#explore` | Greeting with the state of traffic, Home and Work with live times, ten kinds of places, recent places, what drivers report |
+| `#search` | Suggestions as you type: places, districts and roads. Arrow keys and Enter work; `/` opens it from anywhere |
+| `#results` | Places of one kind, on the map and in a list that light up together. Open now, Rated 4.3+, Space now (parking, EV), nearest or best rated, *Search this area* |
+| `#place` | A place or a dropped pin: a picture of the buildings around it, time to get there, Directions, Start here, Save, Share, hours, address, coordinates, free bays, parking close by |
+| `#route` | Up to three ways with the traffic along each, tolls, car, motorbike, bicycle and on foot; when to leave, avoid tolls, a petrol stop, turn by turn |
+| `#drive` | The turn, lanes and the step after it, speed and limit, time left and arrival, traffic on the way, alerts, a faster way to accept or refuse, reports, voice, whole route, re-centre |
+| `#arrived` | How the trip went, parking nearby, was it a good route |
+| `#saved`, `#trips` | Lists of saved places; the week's trips, each ready to drive again |
+| `#layers` | Night, day and satellite; traffic, names, places, rail, reports, one-way arrows, 3D buildings |
+
+- **The look of the map** is in `PALETTE` in `map.js`: one list of layers, three palettes. The night map is navy with slate-blue streets so the route is always the brightest line: Sea Blue at the start to Electric Cyan at the destination, the two chevrons of the logo. The base map follows the colour mode until someone picks another.
+- **Place colours** (`CAT` in `map.js`) tell kinds of places apart and always come with an icon. They are not status colours.
+- **Real map data** later: `city.js` answers `search`, `around`, `identify` and `plan`; point those four at the real services and give MapLibre the real vector tiles. The screens stay as they are.
+- The city is made by `resources/map/city.py` in the local folder: `python3 city.py ../../platform/assets/data/city-data.js`.
+
+Component classes of the page (`src/styles.css`, "Workspace: the map"): `app`, `float`, `deck`, `sheet`, `trip-fields`, `app-tab`, `place-row`, `cat-icon`, `cat-tile`, `quick`, `act`, `fact`, `modes`, `route-card`, `flow`, `tool`, `popup`, `base`, `turn`, `drive-bar`, `speed-now`, `speed-limit`, `map-toast`, `dock`, and the pins (`map-pin`, `cat-pin`, `report-pin`, `you-dot`, `nav-marker`).
 
 Shared component classes (the same set as Smart GeoRisk and AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
 `panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
@@ -138,6 +173,9 @@ Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet),
 | `login.html` + `login.js` | `LoginPage` with two Reactive Forms (sign in, demo seat) and a view signal; `AuthService` |
 | `login.html` → brand panel | `<app-brand-panel>` with `<app-city>` (static SVG + CSS, and a small directive for the traffic and the routes) |
 | `login.html` → demo seats | `<app-role-picker [(role)]>` |
+| `home.html` + `home.js` | `MapPage` with a view signal and one component per screen, `DriveService`, `PlacesStore`, `TripsStore` |
+| `map.js` | `<app-map>` and a `MapService` for the camera |
+| `city.js` | `MapDataService` (search, around, identify), `RoutingService` (plan) |
 | `app.js` → `session`, `ROLE_LABEL` | `SessionService` (auth guard + current user), a `Role` type |
 | `theme.js` | `ThemeService` (a mode signal; an effect sets `data-color-mode` and saves the choice) + `<app-mode-switch>`; keep the first-paint part as a short script in `index.html` |
 

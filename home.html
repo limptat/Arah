@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-own-mode>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>ARAH · Map</title>
+  <meta name="claude:search" content="The live map of ARAH, ASH's road navigation platform: a full-screen 3D city map to search places, find petrol, food or parking nearby, compare routes with traffic and tolls, and follow turn-by-turn navigation. Saved places, past trips and map layers (night, day, satellite) sit in the same page. Navy night map with a blue-to-cyan route, dark and light mode. An app much like Google Maps or Waze." />
+  <meta name="theme-color" content="#06101C" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css" />
+  <link rel="stylesheet" href="assets/css/arah.css" />
+  <!-- Page: home.html  →  Angular: pages/map (MapPageComponent). See README.md.
+       One page, one map. The screens (explore, search, results, place, route, drive, arrived, saved, trips) are views of it:
+       home.js draws them into the sheet, and each has its own address (home.html#route). -->
+</head>
+
+<body>
+  <h1 class="sr-only">ARAH map</h1>
+  <main class="app" data-view="explore">
+
+    <!-- ▼ app-map -->
+    <div class="app-map"><div class="size-full" data-map></div></div>
+    <div class="absolute inset-0 z-10 grid place-items-center bg-abyss transition-opacity duration-500" data-loading>
+      <div class="flex flex-col items-center gap-5">
+        <img src="assets/img/arah-symbol-reversed.svg" alt="" class="logo-for-dark size-14" /><img src="assets/img/arah-symbol.svg" alt="" class="logo-for-light size-14" />
+        <p class="text-sm font-medium text-ice/65" role="status">Drawing the map</p>
+      </div>
+    </div>
+    <!-- ▲ app-map -->
+
+    <!-- ▼ app-deck: the route card and the sheet -->
+    <div class="deck" data-deck>
+      <section class="route-panel float p-3" aria-label="Plan a trip">
+        <div class="app-head mb-3 flex items-center justify-between gap-3 pl-1">
+          <a href="#explore" data-go="explore" class="rounded-sm outline-offset-[6px] focus-visible:outline-2 focus-visible:outline-electric" aria-label="ARAH, back to the start">
+            <img src="assets/img/arah-logo-reversed.svg" alt="" class="logo-for-dark h-8 w-auto" /><img src="assets/img/arah-logo.svg" alt="" class="logo-for-light h-8 w-auto" />
+          </a>
+          <button type="button" class="user-chip" data-account aria-haspopup="true" aria-expanded="false" aria-controls="account">
+            <span class="grid size-7 place-items-center rounded-full bg-sea text-xs font-semibold text-white" data-initials></span>
+            <span class="hidden max-w-28 truncate text-sm font-medium sm:block" data-user></span>
+            <svg class="shrink-0 chevron hidden size-4 text-ice/50 transition-transform sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+        <form class="trip-fields" data-trip role="search" autocomplete="off">
+          <span class="trip-join" aria-hidden="true"></span>
+          <div class="trip-row">
+            <span class="trip-dot" aria-hidden="true"></span>
+            <input id="trip-from" class="trip-input" type="text" placeholder="Start from" aria-label="Start from" data-field="from" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" spellcheck="false" />
+            <button type="button" class="btn btn-ghost btn-icon btn-sm" data-here aria-label="Start from my location" data-tip="My location"><svg class="shrink-0 size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="trip-row">
+            <span class="trip-dot trip-dot-to" aria-hidden="true"></span>
+            <input id="trip-to" class="trip-input" type="text" placeholder="Where to?" aria-label="Where to?" data-field="to" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" spellcheck="false" />
+            <button type="button" class="btn btn-ghost btn-icon btn-sm" data-swap aria-label="Swap start and destination" data-tip="Swap"><svg class="shrink-0 size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="sheet float" data-sheet aria-label="Details">
+        <button type="button" class="sheet-grip" data-grip aria-label="Resize the panel"></button>
+        <nav class="app-tabs" data-tabs aria-label="Main">
+          <button type="button" class="app-tab" data-go="explore"><svg class="shrink-0 size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>Explore</button>
+          <button type="button" class="app-tab" data-go="saved"><svg class="shrink-0 size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/></svg>Saved</button>
+          <button type="button" class="app-tab" data-go="trips"><svg class="shrink-0 size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Trips</button>
+        </nav>
+        <div class="sheet-body" data-body tabindex="-1"></div>
+        <div class="sheet-foot" data-foot></div>
+      </section>
+    </div>
+    <!-- ▲ app-deck -->
+
+    <!-- ▼ app-dock: the same three places on a phone -->
+    <nav class="dock" data-tabs aria-label="Main">
+      <button type="button" class="app-tab" data-go="explore"><svg class="shrink-0 size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>Explore</button>
+      <button type="button" class="app-tab" data-go="saved"><svg class="shrink-0 size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/></svg>Saved</button>
+      <button type="button" class="app-tab" data-go="trips"><svg class="shrink-0 size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Trips</button>
+    </nav>
+
+    <!-- ▼ app-map-tools -->
+    <div class="tools tools-browse" role="group" aria-label="Map tools">
+      <div class="tool-group"><button type="button" class="tool" data-open="layers" aria-expanded="false" aria-label="Map layers" data-tip="Map layers" data-tip-left><svg class="shrink-0 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></button></div>
+      <div class="tool-group">
+        <button type="button" class="tool" data-tool="locate" aria-label="Go to my location" data-tip="My location" data-tip-left><svg class="shrink-0 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button type="button" class="tool" data-tool="tilt" aria-pressed="false" aria-label="3D view" data-tip="3D view" data-tip-left><svg class="shrink-0 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></button>
+        <button type="button" class="tool" data-tool="north" aria-label="Turn north up" data-tip="North up" data-tip-left><span data-needle class="grid place-items-center">
+          <svg class="size-5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500 16 12H8Z" fill="#F87171"/><path d="M12 21.500 8 12h8Z" fill="currentColor" opacity=".55"/></svg></span></button>
+      </div>
+      <div class="tool-group tool-zoom">
+        <button type="button" class="tool" data-tool="in" aria-label="Zoom in" data-tip="Zoom in" data-tip-left><svg class="shrink-0 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+        <button type="button" class="tool" data-tool="out" aria-label="Zoom out" data-tip="Zoom out" data-tip-left><svg class="shrink-0 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      </div>
+      <div class="tool-group"><button type="button" class="tool" data-open="report" aria-expanded="false" aria-label="Report something on the road" data-tip="Report" data-tip-left><svg class="shrink-0 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></svg></button></div>
+    </div>
+    <!-- ▲ app-map-tools -->
+
+    <section class="popup float" data-popup="layers" hidden aria-label="Map layers"></section>
+    <section class="popup float" data-popup="report" hidden aria-label="Report something on the road"></section>
+    <section class="menu account-menu absolute z-40 p-2" id="account" data-popup="account" hidden aria-label="Your account" style="top: 3.75rem; left: calc(var(--deck) - 17.25rem)"></section>
+
+    <!-- Foot of the map: scale, and what kind of map this is -->
+    <div class="map-foot pointer-events-none absolute right-3 bottom-3 z-10 flex items-end gap-3 text-xs font-medium text-ice/70">
+      <span class="rounded-md bg-trench/85 px-2 py-1">Demo city, sample data</span>
+      <span class="flex flex-col items-center gap-1 rounded-md bg-trench/85 px-2 py-1 tabular-nums"><span data-scale-text></span><span class="scale" data-scale></span></span>
+    </div>
+
+    <!-- ▼ app-drive: the drive display. home.js fills it while you drive -->
+    <div class="drive" data-drive aria-live="off">
+      <div class="drive-haze"></div>
+      <div class="drive-top">
+        <div class="turn" data-turn role="status"></div>
+        <div data-alert></div>
+      </div>
+      <div class="tools">
+        <div class="tool-group">
+          <button type="button" class="tool" data-drive-tool="mute" aria-pressed="true" aria-label="Voice guidance" data-tip="Voice guidance" data-tip-left><svg class="shrink-0 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></button>
+          <button type="button" class="tool" data-drive-tool="overview" aria-pressed="false" aria-label="See the whole route" data-tip="Whole route" data-tip-left><svg class="shrink-0 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg></button>
+          <button type="button" class="tool" data-open="report" aria-expanded="false" aria-label="Report something on the road" data-tip="Report" data-tip-left><svg class="shrink-0 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></svg></button>
+        </div>
+        <div class="tool-group"><button type="button" class="tool text-sm font-semibold tabular-nums" data-drive-tool="speed" aria-label="Demo speed" data-tip="Demo speed" data-tip-left>×1</button></div>
+      </div>
+      <p class="street-now" data-street></p>
+      <div class="speed" data-speed></div>
+      <div class="drive-bar" data-bar></div>
+    </div>
+    <!-- ▲ app-drive -->
+
+    <div data-toast role="status"></div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
+  <script src="assets/data/city-data.js"></script>
+  <script src="assets/js/city.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
