@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   ARAH colour mode — dark (default) or light
+   ARAH colour mode — light (default) or dark
 
    Load this in <head>, before the stylesheet, so a page never flashes the
    wrong mode. It sets data-color-mode on <html>; the colour tokens in
@@ -13,7 +13,7 @@
 
    The four platforms keep a mode of their own, apart from the website's:
      <html data-own-mode>         a platform page: its choice is remembered for that platform only
-     <html data-own-mode="dark">  the login page: always opens in dark. A switch made there
+     <html data-own-mode="light"> the login page: always opens in light. A switch made there
                                   holds in that tab, and goes along when you sign in
      <a data-own-mode …>          a link to such a page: it does not take the mode along
 
@@ -33,14 +33,14 @@
   const KEY = 'arah.colorMode';
   const FAMILY = 'ash-family.colorMode';
   const MODES = ['dark', 'light'];
-  const DEFAULT = 'dark';
+  const DEFAULT = 'light';
   const THEME_COLOR = { dark: '#06101C', light: '#EFF4F8' };
   const root = document.documentElement;
   const listeners = new Set();
 
   const own = 'ownMode' in root.dataset;                                                    // a platform page: apart from the family
   const opens = MODES.includes(root.dataset.ownMode) ? root.dataset.ownMode : null;         // the login page: always opens in this mode
-  const KEYS = own ? [`${KEY}.platform`] : [FAMILY, KEY];
+  const KEYS = own ? [`${KEY}.own`] : [FAMILY, KEY];
 
   const read = (area, key) => { try { const v = window[area].getItem(key); return MODES.includes(v) ? v : null; } catch { return null; } };
   const stored = () => (opens ? read('sessionStorage', KEYS[0]) : KEYS.map((key) => read('localStorage', key)).find(Boolean))

@@ -11,8 +11,8 @@
    on the login page). Sea Blue, Electric Cyan and Signature Blue are the ASH colours the
    products share; Sea Blue and Electric Cyan are the two chevrons of the ARAH logo.
 
-   Colour modes: dark (default) and light. assets/js/theme.js sets
-   data-color-mode="dark" | "light" on <html>; the colour tokens below are
+   Colour modes: light (default) and dark. assets/js/theme.js sets
+   data-color-mode="light" | "dark" on <html>; the colour tokens below are
    swapped under that attribute, so every bg-*, text-*, border-* utility
    follows the mode without extra classes. Put data-color-mode="dark" on an
    element to keep it dark in light mode.
@@ -518,9 +518,17 @@
    Below 768px the sheet comes up from the bottom, with the three places of the app in a dock under it. */
 @layer components {
   /* The page: exactly the window, never scrolling */
-  .app { @apply relative h-dvh overflow-hidden bg-abyss; --deck: 24.5rem; --gap: 0.75rem; --dock: 0px; }
+  .app { @apply relative h-dvh overflow-hidden bg-abyss; --deck: 24.5rem; --gap: 0.75rem; --dock: 0px; --foot: 0.75rem; }
   /* The map, behind everything. A ring shows when it has keyboard focus */
   .app-map { @apply absolute inset-0; }
+  /* On Google Maps its logo and terms stay in view at the foot of the map: what floats there sits above them,
+     and on a phone the map ends where the sheet begins */
+  [data-map-source="google"] .app { --foot: 2.125rem; }
+  [data-map-source="google"] .deck { padding-bottom: var(--foot); }
+  [data-map-source="google"] .app-map { bottom: var(--cut, 0px); }
+  .map-foot { bottom: var(--foot); }
+  .map-kind { @apply cursor-pointer rounded-md bg-trench/85 px-2 py-1 outline-offset-2 hover:bg-trench hover:text-ice focus-visible:outline-2 focus-visible:outline-electric; }
+  [data-map-source="google"] .map-kind { @apply hidden; }
   .app-map canvas { @apply outline-none; }
   .app-map:has(canvas:focus-visible)::after { content: ""; @apply pointer-events-none absolute inset-0 z-10 outline-2 -outline-offset-4 outline-electric; }
 
@@ -537,6 +545,11 @@
   .trip-dot { @apply size-3 shrink-0 rounded-full border-[3px] border-ice; }
   .trip-dot-to { @apply rounded-[3px] border-electric light:border-sea; }
   .trip-join { @apply pointer-events-none absolute left-[19px] h-5 border-l-2 border-dotted border-ice/30; top: calc(2.75rem - 0.6rem); }
+
+  /* Voice guidance and Avoid tolls, right after the destination */
+  .trip-options { @apply mt-2 grid grid-cols-2; }
+  .trip-option { @apply flex h-9 items-center justify-between gap-2 px-2 text-[13px] font-medium text-ice/80; }
+  .trip-option + .trip-option { @apply border-l border-ice/[0.08] pl-3.5 light:border-ice/12; }
 
   /* The sheet: head, scrolling body, foot with the main action */
   .sheet { @apply flex min-h-0 shrink flex-col overflow-hidden; }
@@ -594,6 +607,16 @@
   .base:focus-visible > span { @apply outline-2 outline-offset-2 outline-electric; }
   .base[aria-checked="true"] > span { @apply border-electric light:border-sea; }
 
+  /* While an answer is on its way: the shape of what comes */
+  .wait { @apply block bg-ice/[0.07] motion-safe:animate-pulse; }
+
+  /* Connect Google Maps: what shows depends on whether it is on, off, or cannot run here */
+  .connect-steps { @apply mt-5 space-y-3 text-sm leading-relaxed text-ice/85; counter-reset: step; }
+  .connect-steps > li { @apply flex gap-3; counter-increment: step; }
+  .connect-steps > li::before { content: counter(step); @apply grid size-6 shrink-0 place-items-center rounded-full bg-sea/15 text-[13px] font-semibold text-electric tabular-nums light:bg-sea/10 light:text-sea; }
+  [data-connect] [data-when] { @apply hidden; }
+  [data-connect][data-state="off"] [data-when="off"], [data-connect][data-state="on"] [data-when="on"], [data-connect][data-state="sealed"] [data-when="sealed"] { @apply block; }
+
   /* On the map: you, start, destination, places, reports, the arrow */
   .you-dot { @apply relative grid size-5 place-items-center; }
   .you-dot > i { @apply absolute inset-0 rounded-full bg-electric/40 motion-safe:animate-beacon; }
@@ -639,12 +662,12 @@
   .turn-dist { @apply text-[2.375rem] leading-none font-semibold tracking-[-0.02em] tabular-nums [font-stretch:112%]; }
   .lane { @apply grid h-9 flex-1 place-items-center rounded-md text-white/35; }
   .lane.is-on { @apply bg-white/15 text-white; }
-  .drive-bar { @apply absolute z-30 rounded-2xl border border-ice/10 bg-trench shadow-2xl shadow-shade/50; bottom: 0.75rem; left: 50%; translate: -50% 0; width: min(34rem, calc(100vw - 1.5rem)); }
-  .speed { @apply absolute z-30 flex items-center gap-2; left: 0.75rem; bottom: 0.75rem; }
+  .drive-bar { @apply absolute z-30 rounded-2xl border border-ice/10 bg-trench shadow-2xl shadow-shade/50; bottom: var(--foot); left: 50%; translate: -50% 0; width: min(34rem, calc(100vw - 1.5rem)); }
+  .speed { @apply absolute z-30 flex items-center gap-2; left: 0.75rem; bottom: var(--foot); }
   .speed-now { @apply grid size-[4.5rem] content-center justify-items-center rounded-2xl border border-ice/10 bg-trench shadow-xl shadow-shade/40; }
   .speed-now[data-over="true"] { @apply border-alert/60 text-alert; }
   .speed-limit { @apply grid size-12 place-items-center rounded-full border-[5px] border-[#D62839] bg-white text-lg font-bold text-[#0B1220] tabular-nums; }
-  .street-now { @apply absolute left-1/2 z-20 max-w-[min(22rem,70vw)] -translate-x-1/2 truncate rounded-full bg-[#06101C]/85 px-4 py-1.5 text-sm font-semibold text-white; bottom: 7.75rem; }
+  .street-now { @apply absolute left-1/2 z-20 max-w-[min(22rem,70vw)] -translate-x-1/2 truncate rounded-full bg-[#06101C]/85 px-4 py-1.5 text-sm font-semibold text-white; bottom: calc(var(--foot) + 7rem); }
 
   /* A short message at the top of the map, with Undo when there is something to undo */
   .map-toast { @apply absolute left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-xl bg-ice py-2.5 pr-3 pl-4 text-sm font-medium text-abyss shadow-xl shadow-shade/40 transition-[opacity,translate] duration-200 starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none; top: 1rem; width: max-content; max-width: calc(100vw - 1.5rem); }
@@ -669,16 +692,20 @@
     .dock .app-tab { @apply h-full flex-col gap-1 text-xs after:hidden aria-[current=page]:text-electric light:aria-[current=page]:text-sea; }
     .tools { top: calc(var(--card, 11rem) + 1.25rem); right: 0.625rem; z-index: 10; }
     .drive .tools { z-index: 20; }
+    .app[data-view="route"] .tools-browse { @apply flex-row; }                      /* little map left above the sheet: the tools in one row */
     .tools :is(.tool-zoom, [data-tool="tilt"], [data-tool="north"]) { @apply hidden; }
     .drive .tools { top: 17.75rem; }
     .popup { inset: auto 0.625rem calc(var(--dock) + 0.625rem); width: auto; max-height: 70dvh; }
     .map-foot { display: none !important; }
-    .drive-bar { bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
-    .speed { bottom: calc(8.25rem + env(safe-area-inset-bottom)); }
-    .street-now { bottom: calc(8.75rem + env(safe-area-inset-bottom)); left: calc(50% + 2.5rem); max-width: 48vw; }
+    .drive-bar { bottom: calc(var(--foot) + env(safe-area-inset-bottom)); }
+    [data-map-source="google"] .deck { padding-bottom: 0; }
+    [data-map-source="google"] .sheet { @apply rounded-t-none; }
+    .speed { bottom: calc(var(--foot) + 7.5rem + env(safe-area-inset-bottom)); }
+    .street-now { bottom: calc(var(--foot) + 8rem + env(safe-area-inset-bottom)); left: calc(50% + 2.5rem); max-width: 48vw; }
     [data-view="route"] .deck > .route-panel .app-head, [data-view="search"] .deck > .route-panel .app-head { display: none !important; }
   }
   @media (width < 48rem) and (height < 34rem) { .street-now { @apply hidden; } }
+  @media (width < 48rem) and (height < 48rem) { .tools-browse { @apply flex-row; } .app[data-view="route"] .tools-browse { @apply hidden; } }
 
   /* While driving, only the drive display is on the map */
   .app[data-view="drive"] .deck { @apply pointer-events-none -translate-x-6 opacity-0; }

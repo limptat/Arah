@@ -9,7 +9,8 @@
      const m = ARAH.createMap(element, { base, layers })
      m.setBase('night' | 'day' | 'satellite')     m.toggle('traffic', true)
      m.showRoutes(routes, i)  m.clearRoutes()     m.pin(place) m.start(place) m.you(point) m.results(places)
-     m.fly(point, zoom)       m.fit(points)       m.follow(…) while driving
+     m.fly(point, zoom)       m.fit(points)       m.chase({ p, bearing, pitch, zoom, top }) while driving
+   google.js offers the same calls on Google Maps.
 
    Angular mapping: <app-map> with inputs for the base map, layers, markers and route, and a MapService for the camera.
    ────────────────────────────────────────────────────────────────────────── */
@@ -125,7 +126,7 @@
   const PIN = (cls) => `<svg class="${cls}" viewBox="0 0 40 52" aria-hidden="true"><path class="pin-body" d="M20 51C16.500 42 2 35 2 19.500a18 18 0 1 1 36 0C38 35 23.500 42 20 51Z"/><circle class="pin-hole" cx="20" cy="19.500" r="13.500"/><image href="assets/img/arah-symbol.svg" x="10" y="9.500" width="20" height="20"/></svg>`;
   const ARROW = '<svg viewBox="-32 -32 64 64" aria-hidden="true"><circle class="nav-halo" r="30"/><circle class="nav-ring" r="21"/><path class="nav-arrow" d="M0 -15.500L11.500 12L0 6L-11.500 12Z"/></svg>';
 
-  window.ARAH.CAT_COLOR = CAT;
+  Object.assign(window.ARAH, { CAT_COLOR: CAT, pinSvg: PIN, arrowSvg: ARROW });      // google.js draws the same pin and arrow
   window.ARAH.createMap = function createMap(container, { base = 'night', pad = () => ({ top: 0, right: 0, bottom: 0, left: 0 }), on = {} } = {}) {
     // How far you can pan: the city, and on the sides where panels cover the map a little more, so its edge can be brought clear of them
     let now = base;
@@ -231,7 +232,8 @@
     let res = [], rep = [];
     const cat = (p) => (CAT[p.cat] || CAT.pin);
     const api = {
-      map, ready, setBase, showRoutes, clearRoutes, driven, get base() { return now; }, shown,
+      live: false, map, ready, setBase, showRoutes, clearRoutes, driven, get base() { return now; }, shown,
+      layers: { traffic: ['Live traffic', 'Clear, slow and jammed roads'], names: ['Names', 'Roads and districts'], pois: ['Places', 'Food, petrol, hotels and more'], transit: ['Rail', 'The line and its stations'], reports: ['Reports', 'Accidents, roadworks, floods'], oneway: ['One-way arrows', 'When you zoom in'], buildings: ['3D buildings', 'When you zoom in'] },
       toggle(key, v) { shown[key] = v; (GROUPS[key] || []).forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none')); if (key === 'reports') container.classList.toggle('no-reports', !v); },
       lights(v) { lightsOn = v; },
       // Fewer things on the map when something matters more: only the list's places with a list open, only main roads' names in a drive
@@ -256,6 +258,11 @@
       },
       centre() { const q = pad(), w = canvas.clientWidth, h = canvas.clientHeight; return C.xy(map.unproject([(q.left + w - q.right) / 2, (q.top + h - q.bottom) / 2])); },
       tilt(v) { map.easeTo({ pitch: v ? 56 : 0, zoom: v ? Math.max(map.getZoom(), 15.4) : map.getZoom(), duration: still ? 0 : 900 }); },
+      zoom: () => map.getZoom(), zoomBy(n) { map.easeTo({ zoom: map.getZoom() + n }); }, north() { map.easeTo({ bearing: 0, pitch: 0 }); },
+      state() { const y = canvas.clientHeight - 40; return { bearing: map.getBearing(), pitch: map.getPitch(), mpp: C.dist(C.xy(map.unproject([200, y])), C.xy(map.unproject([300, y]))) / 100 }; },
+      // Following the drive: the car sits low on the screen, so more of the road ahead shows
+      chase({ p, bearing, pitch, zoom, top }) { map.jumpTo({ center: C.ll(p), bearing, pitch, zoom, padding: { top, bottom: 0, left: 0, right: 0 } }); },
+      release() { map.jumpTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, center: map.getCenter() }); },
     };
 
     let moved = false;

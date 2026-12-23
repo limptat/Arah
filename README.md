@@ -8,17 +8,17 @@ The name is written in capitals, **ARAH**, as the wordmark is.
 
 ## Open it
 
-Double-click `index.html` (or `login.html`, or `home.html` for the map). Everything works offline from the folder, the map too. You don't need a server, internet access or a build step.
+Double-click `index.html` (or `login.html`, or `home.html` for the map). Everything works offline from the folder, on the built-in demo city. You don't need a server, internet access or a build step. For real streets, connect Google Maps (see *Google Maps* below).
 
 ## Pages
 
 | Page | What it covers |
 | --- | --- |
 | `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo**, which goes straight in with no seat to pick. Either way the map opens. The brand panel is **the city**. |
-| `home.html` | **The map**: every screen after sign-in, over one live 3D city map. See *The map page* below. |
+| `home.html` | **The map**: every screen after sign-in, over one live 3D map: Google Maps with a key, a built-in demo city without. See *The map page* below. |
 
 **Things to try**
-- Switch between light and dark with the sun and moon buttons. The login page always opens in dark, also when you come from the ASH website in light mode. A switch made there holds in that tab.
+- Switch between light and dark with the sun and moon buttons. The login page always opens in light, also when you come from the ASH website in dark mode. A switch made there holds in that tab.
 - Watch the brand panel. The street map draws in, traffic lights glide along the main roads and the expressway, and one after another a route is drawn turn by turn from a *you are here* dot to a location pin with its time and distance. Then the navigation arrow drives it with a fading trail, and the destination pings.
 - Sign in with any username and the password `wrong` to see the error. Leave a field empty to see its message. Turn on Caps Lock in the password field.
 - Choose **Explore the demo** to go straight in.
@@ -30,7 +30,7 @@ Double-click `index.html` (or `login.html`, or `home.html` for the map). Everyth
 **Prototype-only behaviour** (remove or replace for production)
 - Any username and password sign in, except the password `wrong`. Signing in, or entering the demo, opens `home.html` (`done()` in `login.js`).
 - The session (`sessionStorage`, `arah.session`) holds the username, or that it is the demo. The colour mode chosen on the login page is kept in the same way, for that tab.
-- The map is an original city too, with invented places, ratings, phone numbers, traffic and reports. Its streets are one connected network and every route on it is a real shortest path. *My location*, Home and Work are fixed sample points, and the drive is a demo drive (no GPS). Saved and recent places are kept in this browser (`localStorage`, `arah.saved`, `arah.recent`).
+- Without a Google key, the map is an original city too, with invented places, ratings, phone numbers, traffic and reports. Its streets are one connected network and every route on it is a real shortest path. *My location*, Home and Work are fixed sample points, and the drive is a demo drive (no GPS). Saved and recent places are kept in this browser (`localStorage`, `arah.saved`, `arah.recent`; on Google Maps `arah.google.…`).
 - "Satellite" is drawn from the same data, because the prototype works offline and carries no imagery.
 - The login page's city is an original street network, not a real place: generated once and drawn as a still picture. Ring roads and radial roads divide it into districts, and each district has its own street pattern (city grid, long residential blocks, old town, suburbs with curving streets, industrial blocks). Every road connects: there are no dead ends, a road follows each bank of the river and circles the park, and the only ends are at the edge of the picture. The routes are real shortest paths along its streets; times assume 28 km/h in town, with 1 map unit ≈ 1.67 m.
 
@@ -51,13 +51,15 @@ platform/
 │  ├─ css/arah.css       ← compiled from src/styles.css (don't edit by hand)
 │  ├─ fonts/             Archivo (UI), JetBrains Mono (IDs, coordinates, distances, map labels)
 │  ├─ img/               arah-logo.svg (light), arah-logo-reversed.svg (dark), arah-symbol.svg (light), arah-symbol-reversed.svg (dark), favicon.svg
-│  ├─ data/city-data.js  the city: streets, buildings, water, parks, places (generated; don't edit by hand)
+│  ├─ data/city-data.js  the demo city: streets, buildings, water, parks, places (generated; don't edit by hand)
 │  ├─ vendor/maplibre/   MapLibre GL JS 5.24.2 (BSD-3-Clause), which draws the map
 │  └─ js/
 │     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice and takes it along
 │     ├─ app.js          the demo seats and the session (the app shell joins it with the first workspace page)
 │     ├─ login.js        the city's traffic and routes, sign in, the demo seats
 │     ├─ icons.js        Lucide icons and the turn arrows
+│     ├─ map-config.js   the Google Maps key (empty) and where the map opens
+│     ├─ google.js       ARAH on Google Maps: the map, places and routes
 │     ├─ city.js         the map data and what it answers: places, search, what is here, routes and steps
 │     ├─ map.js          the live map: night, day and satellite styles, layers, route, pins, the picture of a place
 │     └─ home.js         the screens of the map page and the demo drive
@@ -102,7 +104,7 @@ The token names describe a role, so in light mode `ice` is the dark text colour 
 
 ## Light and dark mode
 
-- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Dark is the default. The platform keeps a mode of its own, apart from the ASH website: every page has `data-own-mode` on `<html>`. The login page (and `index.html`, which leads to it) has `data-own-mode="dark"`: it always opens in dark, whatever mode the website is in, and a switch made there holds in that tab (`sessionStorage`). On the pages after it, the choice is saved on the device (`localStorage`: `arah.colorMode.platform`), and every link takes it along (`home.html#dark`), so it also stays where storage is blocked. A script that opens a page does the same with `ARAH.colorMode.carry(url)`.
+- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Light is the default. The platform keeps a mode of its own, apart from the ASH website: every page has `data-own-mode` on `<html>`. The login page (and `index.html`, which leads to it) has `data-own-mode="light"`: it always opens in light, whatever mode the website is in, and a switch made there holds in that tab (`sessionStorage`). On the pages after it, the choice is saved on the device (`localStorage`: `arah.colorMode.own`), and every link takes it along (`home.html#dark`), so it also stays where storage is blocked. A script that opens a page does the same with `ARAH.colorMode.carry(url)`.
 - The tokens above are swapped under that attribute, so existing `bg-*`, `text-*` and `border-*` classes follow the mode on their own.
 - `data-color-mode="dark"` on any element keeps it dark in light mode.
 - For a one-off light-mode tweak, use the `light:` variant, e.g. `light:bg-sea/[0.07]`.
@@ -144,8 +146,21 @@ One full-screen map with a deck on the left (the route card on top, the sheet wi
 
 - **The look of the map** is in `PALETTE` in `map.js`: one list of layers, three palettes. The night map is navy with slate-blue streets so the route is always the brightest line: Sea Blue at the start to Electric Cyan at the destination, the two chevrons of the logo. The base map follows the colour mode until someone picks another.
 - **Place colours** (`CAT` in `map.js`) tell kinds of places apart and always come with an icon. They are not status colours.
-- **Real map data** later: `city.js` answers `search`, `around`, `identify` and `plan`; point those four at the real services and give MapLibre the real vector tiles. The screens stay as they are.
+- **Two maps, the same screens.** `home.js` talks to a map with one set of calls (`ARAH.createMap` in `map.js`, `ARAH.google.createMap` in `google.js`) and to one set of answers (`search`, `around`, `identify`, `plan`), from `city.js` or from Google. Another provider needs only those.
 - The city is made by `resources/map/city.py` in the local folder: `python3 city.py ../../platform/assets/data/city-data.js`.
+
+### Google Maps
+
+With a key, the page runs on Google Maps: real streets, places, traffic and routes, opening on Cyberjaya (`assets/js/map-config.js`) until you press **Use my location**. Connect it in the page: your account, then **Google Maps**.
+
+- **The key.** Google gives a free *Maps Demo Key* for prototypes, with no billing: <https://developers.google.com/maps/demo-key>. It needs a personal Google account (company accounts can't get one), allows 100 requests a day for each service, and leaves out photos and reviews. For more, use a Google Cloud project with billing on and these four turned on: Maps JavaScript API, Places API (New), Routes API and Geocoding API.
+- **Where it is kept.** Pasted in the page, the key stays in that browser (`localStorage`, `arah.googleKey`) and never reaches Git. For a site you publish, put it in `map-config.js`; anyone can read it there, so first restrict it to your own web address in Google Cloud.
+- **Where it runs.** From the folder and on a website. Not inside the claude.ai artifact, which can't load anything from Google: there the demo city stays.
+- **What is asked, and when.** A search asks once you pause typing; a place, its time; a route, only the way of travel you choose; *Leave now*, only when you open it. Traffic along the line, tolls and motorbike routes are billed as Google's *Enterprise* requests, the rest lower. If a key may not have some detail, the page asks again without it and hides that part.
+- **What is not made up.** On real roads there are no speed limits, speed cameras, school zones, free parking bays or other drivers' reports, because Google doesn't give them. Home, Work, saved places and trips start empty. The drive is still a demo drive along the real route.
+- **Google's logo and terms** must stay in view: `--foot` in `src/styles.css` keeps everything above them, and on a phone the map ends where the sheet begins.
+- **For production:** make a map ID of your own (`googleMapId`) and style it in ARAH's colours; Google's test ID is for prototypes. Google lets you keep only a place's ID for good, so save IDs and ask for names and positions again.
+- `google.js` is checked against Google's own type definitions (`@types/google.maps`).
 
 Component classes of the page (`src/styles.css`, "Workspace: the map"): `app`, `float`, `deck`, `sheet`, `trip-fields`, `app-tab`, `place-row`, `cat-icon`, `cat-tile`, `quick`, `act`, `fact`, `modes`, `route-card`, `flow`, `tool`, `popup`, `base`, `turn`, `drive-bar`, `speed-now`, `speed-limit`, `map-toast`, `dock`, and the pins (`map-pin`, `cat-pin`, `report-pin`, `you-dot`, `nav-marker`).
 
@@ -175,6 +190,7 @@ Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet),
 | `login.html` → demo seats | `<app-role-picker [(role)]>` |
 | `home.html` + `home.js` | `MapPage` with a view signal and one component per screen, `DriveService`, `PlacesStore`, `TripsStore` |
 | `map.js` | `<app-map>` and a `MapService` for the camera |
+| `google.js` | The same `<app-map>` and services on Google Maps, chosen by a provider in `app.config.ts` |
 | `city.js` | `MapDataService` (search, around, identify), `RoutingService` (plan) |
 | `app.js` → `session`, `ROLE_LABEL` | `SessionService` (auth guard + current user), a `Role` type |
 | `theme.js` | `ThemeService` (a mode signal; an effect sets `data-color-mode` and saves the choice) + `<app-mode-switch>`; keep the first-paint part as a short script in `index.html` |

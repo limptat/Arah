@@ -6,7 +6,7 @@
   <meta name="format-detection" content="telephone=no" />
   <title>ARAH · Map</title>
   <meta name="claude:search" content="The live map of ARAH, ASH's road navigation platform: a full-screen 3D city map to search places, find petrol, food or parking nearby, compare routes with traffic and tolls, and follow turn-by-turn navigation. Saved places, past trips and map layers (night, day, satellite) sit in the same page. Navy night map with a blue-to-cyan route, dark and light mode. An app much like Google Maps or Waze." />
-  <meta name="theme-color" content="#06101C" />
+  <meta name="theme-color" content="#EFF4F8" />
 
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
   <script src="assets/js/theme.js"></script>
@@ -14,7 +14,8 @@
   <link rel="stylesheet" href="assets/css/arah.css" />
   <!-- Page: home.html  →  Angular: pages/map (MapPageComponent). See README.md.
        One page, one map. The screens (explore, search, results, place, route, drive, arrived, saved, trips) are views of it:
-       home.js draws them into the sheet, and each has its own address (home.html#route). -->
+       home.js draws them into the sheet, and each has its own address (home.html#route).
+       It runs on Google Maps with a key (google.js), and on the built-in demo city without one (map.js, city.js). -->
 </head>
 
 <body>
@@ -57,6 +58,11 @@
             <button type="button" class="btn btn-ghost btn-icon btn-sm" data-swap aria-label="Swap start and destination" data-tip="Swap"><svg class="shrink-0 size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg></button>
           </div>
         </form>
+        <!-- Trip options, right after the destination -->
+        <div class="trip-options" role="group" aria-label="Trip options">
+          <div class="trip-option"><span id="opt-voice">Voice guidance</span><button type="button" role="switch" class="switch tap" aria-checked="true" aria-labelledby="opt-voice" data-do="pref:voice"></button></div>
+          <div class="trip-option"><span id="opt-tolls">Avoid tolls</span><button type="button" role="switch" class="switch tap" aria-checked="false" aria-labelledby="opt-tolls" data-do="pref:tolls"></button></div>
+        </div>
       </section>
 
       <section class="sheet float" data-sheet aria-label="Details">
@@ -101,8 +107,8 @@
     <section class="menu account-menu absolute z-40 p-2" id="account" data-popup="account" hidden aria-label="Your account" style="top: 3.75rem; left: calc(var(--deck) - 17.25rem)"></section>
 
     <!-- Foot of the map: scale, and what kind of map this is -->
-    <div class="map-foot pointer-events-none absolute right-3 bottom-3 z-10 flex items-end gap-3 text-xs font-medium text-ice/70">
-      <span class="rounded-md bg-trench/85 px-2 py-1">Demo city, sample data</span>
+    <div class="map-foot pointer-events-none absolute right-3 z-10 flex items-end gap-3 text-xs font-medium text-ice/70">
+      <button type="button" class="map-kind tap pointer-events-auto" data-do="google">Demo city, sample data</button>
       <span class="flex flex-col items-center gap-1 rounded-md bg-trench/85 px-2 py-1 tabular-nums"><span data-scale-text></span><span class="scale" data-scale></span></span>
     </div>
 
@@ -128,6 +134,41 @@
     <!-- ▲ app-drive -->
 
     <div data-toast role="status"></div>
+
+    <!-- ▼ app-connect-map: turns Google Maps on. The key stays in this browser (home.js, connect) -->
+    <dialog class="dialog" data-connect data-state="off" aria-labelledby="connect-title">
+      <form class="p-6" method="dialog" novalidate>
+        <div class="flex items-start justify-between gap-4">
+          <h2 class="text-xl font-semibold [font-stretch:112%]" id="connect-title">Google Maps</h2>
+          <button type="button" class="btn btn-ghost btn-icon btn-sm" data-do="close-dialog" aria-label="Close"><svg class="shrink-0 size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        </div>
+
+        <div data-when="off">
+          <p class="mt-2 text-sm leading-relaxed text-ice/75">Real streets, places and routes instead of the demo city. It needs a key of your own, and Google has a free one for prototypes.</p>
+          <ol class="connect-steps">
+            <li><span>Open <a class="link" href="https://developers.google.com/maps/demo-key" target="_blank" rel="noopener">Google’s Maps Demo Key page</a> and sign in with a personal Google account. Company accounts can’t get one.</span></li>
+            <li><span>Choose <b>Get a Demo Key</b> and copy the key.</span></li>
+            <li><span>Paste it here.</span></li>
+          </ol>
+          <label class="field-label mt-5" for="google-key">Google Maps key</label>
+          <input id="google-key" class="field mt-1.5" type="password" autocomplete="off" spellcheck="false" autofocus data-key aria-describedby="google-key-note google-key-problem" />
+          <p class="mt-2 text-[13px] font-medium text-alert" id="google-key-problem" data-problem role="alert" hidden></p>
+          <p class="note mt-2" id="google-key-note">Saved only in this browser. The free key allows 100 requests a day for each service and leaves out photos and reviews. A key with billing on has both.</p>
+          <div class="mt-6 flex justify-end gap-2"><button type="button" class="btn btn-secondary" data-do="close-dialog">Cancel</button><button type="submit" class="btn btn-primary">Use Google Maps</button></div>
+        </div>
+
+        <div data-when="on">
+          <p class="mt-2 text-sm leading-relaxed text-ice/75">ARAH is running on Google Maps with the key saved in this browser.</p>
+          <div class="mt-6 flex justify-end gap-2"><button type="button" class="btn btn-secondary" data-do="google-off">Remove key, use the demo city</button><button type="button" class="btn btn-primary" data-do="close-dialog">Done</button></div>
+        </div>
+
+        <div data-when="sealed">
+          <p class="mt-2 text-sm leading-relaxed text-ice/75">Google Maps can’t load in this preview on claude.ai, so it shows the demo city. Open ARAH from your folder or your own website, then connect Google Maps from this same menu.</p>
+          <div class="mt-6 flex justify-end"><button type="button" class="btn btn-primary" data-do="close-dialog">OK</button></div>
+        </div>
+      </form>
+    </dialog>
+    <!-- ▲ app-connect-map -->
   </main>
 
   <script src="assets/js/app.js"></script>
@@ -136,6 +177,8 @@
   <script src="assets/data/city-data.js"></script>
   <script src="assets/js/city.js"></script>
   <script src="assets/js/map.js"></script>
+  <script src="assets/js/map-config.js"></script>
+  <script src="assets/js/google.js"></script>
   <script src="assets/js/home.js"></script>
 </body>
 </html>
