@@ -149,7 +149,7 @@
       map.addSource('route', src(empty, { lineMetrics: true, tolerance: 0.1 })); map.addSource('route-jam', src(empty, { tolerance: 0.1 })); map.addSource('alt', src(empty, { tolerance: 0.1 }));
       layers(now).forEach((l) => map.addLayer(l));
       map.removeLayer('bg0');
-      Object.entries(shown).forEach(([k, v]) => api.toggle(k, v)); api.focus('');
+      Object.entries(shown).forEach(([k, v]) => api.toggle(k, v)); api.focus(seen);
       startLights();
     })();
 
@@ -163,7 +163,7 @@
       }
       map.setSky(sky(b)); map.setLight(light(b));
       if (gradient) paintRoute(gradient);
-      container.dataset.base = b;
+      container.dataset.base = b; api.focus(seen);
     }
     container.dataset.base = base;
 
@@ -229,15 +229,17 @@
     /* Markers */
     const mk = (element, p, opt = {}) => new maplibregl.Marker({ element, ...opt }).setLngLat(C.ll(p)).addTo(map);
     const M = {}; const drop = (k) => { M[k]?.remove(); delete M[k]; };
-    let res = [], rep = [];
+    let res = [], rep = [], seen = '', way = null;               // seen: the screen now; way: the chosen route
+    const far = () => rep.forEach(({ r, e }) => e.classList.toggle('is-far', !!way && !way.pts.some((q) => Math.hypot(q[0] - r.x, q[1] - r.y) < 90)));
     const cat = (p) => (CAT[p.cat] || CAT.pin);
     const api = {
       live: false, map, ready, setBase, showRoutes, clearRoutes, driven, get base() { return now; }, shown,
       layers: { traffic: ['Live traffic', 'Clear, slow and jammed roads'], names: ['Names', 'Roads and districts'], pois: ['Places', 'Food, petrol, hotels and more'], transit: ['Rail', 'MRT and ERL, with their stations'], reports: ['Reports', 'Accidents, roadworks, floods'], oneway: ['One-way arrows', 'When you zoom in'], buildings: ['3D buildings', 'When you zoom in'] },
       toggle(key, v) { shown[key] = v; (GROUPS[key] || []).forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none')); if (key === 'reports') container.classList.toggle('no-reports', !v); },
       lights(v) { lightsOn = v; },
-      // Fewer things on the map when something matters more: only the list's places with a list open, only main roads' names in a drive
-      focus(view) { const set = (id, v) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'); set('poi', shown.pois && !['results', 'saved', 'drive'].includes(view)); set('n-street', shown.names && view !== 'drive'); set('oneway', shown.oneway && view !== 'drive'); set('n-area', shown.names && view !== 'drive'); },
+      // Fewer things on the map when something matters more: only the list's places with a list open, only main roads' names in a drive,
+      // and traffic on the other roads at half strength once routes are drawn: the route carries its own
+      focus(view) { seen = view; const jam = layers(now).find((l) => l.id === 'jam').paint['line-opacity'], dim = ['route', 'arrived'].includes(view); if (map.getLayer('jam')) map.setPaintProperty('jam', 'line-opacity', dim ? ['*', 0.45, jam] : jam); const set = (id, v) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'); set('poi', shown.pois && !['results', 'saved', 'drive'].includes(view)); set('n-street', shown.names && view !== 'drive'); set('oneway', shown.oneway && view !== 'drive'); set('n-area', shown.names && view !== 'drive'); },
       you(p) { if (M.you) M.you.setLngLat(C.ll(p)); else M.you = mk(el('you-dot', '<i></i><b></b>'), p); }, hideYou() { drop('you'); },
       start(p) { drop('start'); if (p) M.start = mk(el('start-dot'), p); },
       pin(p) { drop('pin'); if (p) M.pin = mk(el(`map-pin${still ? '' : ' map-pin-drop'}`, PIN('w-10')), p, { anchor: 'bottom', offset: [0, 2] }); },
@@ -247,7 +249,8 @@
           e.addEventListener('mouseenter', () => hover?.(p.id, true)); e.addEventListener('mouseleave', () => hover?.(p.id, false)); e.addEventListener('click', (ev) => { ev.stopPropagation(); pick?.(p); }); return { p, e, m: mk(e, p) }; });
       },
       light(id, v) { res.forEach((r) => { if (r.p.id === id) { r.e.classList.toggle('is-lit', v); r.m.getElement().style.zIndex = v ? 5 : ''; } }); },
-      reports(list, pick) { rep.forEach((m) => m.remove()); rep = list.map((r) => { const e = el('report-pin', ARAH.icon(r.icon, 'size-4'), 'button'); e.type = 'button'; e.dataset.tone = r.tone; e.setAttribute('aria-label', r.title); e.addEventListener('click', (ev) => { ev.stopPropagation(); pick?.(r); }); return mk(e, r); }); },
+      onRoute(r) { way = r || null; far(); },
+      reports(list, pick) { rep.forEach((o) => o.m.remove()); rep = list.map((r) => { const e = el('report-pin', ARAH.icon(r.icon, 'size-4'), 'button'); e.type = 'button'; e.dataset.tone = r.tone; e.setAttribute('aria-label', r.title); e.addEventListener('click', (ev) => { ev.stopPropagation(); pick?.(r); }); return { r, e, m: mk(e, r) }; }); far(); },
       arrow(p, bearing) { if (!M.arrow) M.arrow = mk(el('nav-marker', ARROW), p, { pitchAlignment: 'map', rotationAlignment: 'map' }); else M.arrow.setLngLat(C.ll(p)); M.arrow.setRotation(bearing); }, hideArrow() { drop('arrow'); },
       fly(p, zoom = 15.6, opt = {}) { const q = pad(); map[still ? 'easeTo' : 'flyTo']({ center: C.ll(p), zoom, offset: [(q.left - q.right) / 2, (q.top - q.bottom) / 2], duration: still ? 0 : 1300, essential: false, ...opt }); },
       fit(points, { max = 16, pitch, bearing = 0, duration = 1100, extra = 48 } = {}) {

@@ -114,6 +114,8 @@
     /** @type {Record<string, any>} */ const M = {}; const drop = (/** @type {string} */ k) => { off(M[k]); delete M[k]; };
     /** @type {any[]} */ let res = [];
     /** @type {any[]} */ let rep = [];
+    /** @type {any} */ let way = null;
+    const far = () => rep.forEach(({ r, e }) => e.classList.toggle('is-far', !!way && !way.pts.some((/** @type {any} */ q) => Math.hypot(q[0] - r.x, q[1] - r.y) < 90)));
 
     /* Routes: an edge, then the line in short pieces, so it can run from Sea Blue to Electric Cyan and show the slow parts */
     /** @type {any} */ let route = null; let raf = 0;
@@ -148,7 +150,8 @@
           e.addEventListener('mouseenter', () => hover?.(p.id, true)); e.addEventListener('mouseleave', () => hover?.(p.id, false)); return { p, e, m: mark(e, p, { z: 4, title: p.name, tap: () => pick?.(p) }) }; });
       },
       light(/** @type {string} */ id, /** @type {boolean} */ v) { res.forEach((r) => { if (r.p.id === id) { r.e.classList.toggle('is-lit', v); r.m.zIndex = v ? 8 : 4; } }); },
-      reports(/** @type {any[]} */ list, /** @type {any} */ pick) { rep.forEach(off); rep = list.map((r) => { const e = el('report-pin', A.icon(r.icon, 'size-4')); e.dataset.tone = r.tone; return mark(e, r, { z: 3, title: r.title, tap: () => pick?.(r) }); }); },
+      reports(/** @type {any[]} */ list, /** @type {any} */ pick) { rep.forEach((o) => off(o.m)); rep = list.map((r) => { const e = el('report-pin', A.icon(r.icon, 'size-4')); e.dataset.tone = r.tone; return { r, e, m: mark(e, r, { z: 3, title: r.title, tap: () => pick?.(r) }) }; }); far(); },
+      onRoute(/** @type {any} */ r) { way = r || null; far(); },
       arrow(/** @type {any} */ p, /** @type {number} */ bearing) { if (!M.arrow) { M.arrow = mark(el('nav-marker', A.arrowSvg), p, { z: 9 }); } else M.arrow.position = at(p); /** @type {HTMLElement} */ (M.arrow.content).firstElementChild?.setAttribute('style', `transform: rotateX(${map.getTilt() || 0}deg) rotateZ(${bearing - (map.getHeading() || 0)}deg)`); }, hideArrow() { drop('arrow'); },
       fly(/** @type {any} */ p, zoom = 15.6) { const q = pad(), z = zoom + Z, k = mpp(z); glide({ center: at({ x: p.x - ((q.left - q.right) / 2) * k, y: p.y + ((q.top - q.bottom) / 2) * k }), zoom: z, tilt: 0, heading: 0 }, 1200); },
       fit(/** @type {any[]} */ points, { max = 16, extra = 48 } = {}) {

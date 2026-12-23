@@ -134,16 +134,22 @@ One full-screen map with a deck on the left (the route card on top, the sheet wi
 
 | Address | Screen |
 | --- | --- |
-| `home.html#explore` | Greeting with the state of traffic, Home and Work with live times, ten kinds of places, recent places, what drivers report |
+| `home.html#explore` | The state of traffic, Home and Work with live times, ten kinds of places, recent places, what drivers report |
 | `#search` | Suggestions as you type: places, districts and roads. Arrow keys and Enter work; `/` opens it from anywhere |
 | `#results` | Places of one kind, on the map and in a list that light up together. Open now, Rated 4.3+, Space now (parking, EV), nearest or best rated, *Search this area* |
-| `#place` | A place or a dropped pin: a picture of the buildings around it, time to get there, Directions, Start here, Save, Share, hours, address, coordinates, free bays, parking close by |
-| `#route` | Up to three ways with the traffic along each, tolls, car, motorbike, bicycle and on foot; when to leave, avoid tolls, a petrol stop, turn by turn |
+| `#place` | A place or a dropped pin: a picture of the buildings around it, whether it is open, Directions with the time to get there, Start here, Save, Share, address, coordinates, free bays, parking close by |
+| `#route` | Up to three ways: the chosen one in full, with its time, when you arrive and the traffic along it, the others in two lines each; tolls, car, motorbike, bicycle and on foot; when to leave, avoid tolls, a petrol stop, turn by turn |
 | `#drive` | The turn, lanes and the step after it, speed and limit, time left and arrival, traffic on the way, alerts, a faster way to accept or refuse, reports, voice, whole route, re-centre |
 | `#arrived` | How the trip went, parking nearby, was it a good route |
 | `#saved`, `#trips` | Lists of saved places; the week's trips, each ready to drive again |
 | `#layers` | Night, day and satellite; traffic, names, places, rail, reports, one-way arrows, 3D buildings |
 
+- **What stands out** follows one order on every screen (23 Dec 2026):
+  1. *What you came for*: **Where to?**, the time of the chosen route, the next turn, and one solid blue button per screen. Figures use `amount`, where the number is large and its unit steps back.
+  2. *What you compare*: names, distances and the other routes, 14 to 17px in full-strength text.
+  3. *What explains it*: kinds, addresses and the label over a group (`section-title`), 13px at 65%.
+
+  Status colours stay on their own words and dots. In a list the name leads, so the icon keeps its colour and its tile does not. With a route on the map, traffic on other roads and reports away from the route (`is-far`) step back.
 - **The look of the map** is in `PALETTE` in `map.js`: one list of layers, three palettes. The night map is navy with slate-blue streets so the route is always the brightest line: Sea Blue at the start to Electric Cyan at the destination, the two chevrons of the logo. The base map follows the colour mode until someone picks another.
 - **Place colours** (`CAT` in `map.js`) tell kinds of places apart and always come with an icon. They are not status colours.
 - **Two maps, the same screens.** `home.js` talks to a map with one set of calls (`ARAH.createMap` in `map.js`, `ARAH.google.createMap` in `google.js`) and to one set of answers (`search`, `around`, `identify`, `plan`), from `city.js` or from Google. Another provider needs only those.
@@ -163,7 +169,7 @@ With a key, the page runs on Google Maps: real streets, places, traffic and rout
 - **For production:** make a map ID of your own (`googleMapId`) and style it in ARAH's colours; Google's test ID is for prototypes. Google lets you keep only a place's ID for good, so save IDs and ask for names and positions again.
 - `google.js` is checked against Google's own type definitions (`@types/google.maps`).
 
-Component classes of the page (`src/styles.css`, "Workspace: the map"): `app`, `float`, `deck`, `sheet`, `map-credit`, `trip-fields`, `app-tab`, `place-row`, `cat-icon`, `cat-tile`, `quick`, `act`, `fact`, `modes`, `route-card`, `flow`, `tool`, `popup`, `base`, `turn`, `drive-bar`, `speed-now`, `speed-limit`, `map-toast`, `dock`, and the pins (`map-pin`, `cat-pin`, `report-pin`, `you-dot`, `nav-marker`).
+Component classes of the page (`src/styles.css`, "Workspace: the map"): `app`, `float`, `deck`, `sheet`, `map-credit`, `trip-fields`, `app-tab`, `amount`, `section-title`, `link-quiet`, `place-row`, `cat-icon`, `cat-tile`, `quick`, `act`, `fact`, `modes`, `route-card`, `flow`, `tool`, `popup`, `base`, `turn`, `drive-bar`, `speed-now`, `speed-limit`, `map-toast`, `dock`, and the pins (`map-pin`, `cat-pin`, `report-pin`, `you-dot`, `nav-marker`).
 
 Shared component classes (the same set as Smart GeoRisk and AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
 `panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
