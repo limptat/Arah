@@ -128,14 +128,14 @@
 
   Object.assign(window.ARAH, { CAT_COLOR: CAT, pinSvg: PIN, arrowSvg: ARROW });      // google.js draws the same pin and arrow
   window.ARAH.createMap = function createMap(container, { base = 'night', pad = () => ({ top: 0, right: 0, bottom: 0, left: 0 }), on = {} } = {}) {
-    // How far you can pan: the map's own area, and on the sides where panels cover the map a little more, so its edge can be brought clear of them
+    // How far you can pan: the map's own area, and on a phone, where panels cover the map, a little more, so its edge can be brought clear of them
     let now = base;
     const shown = { traffic: true, names: true, pois: true, transit: true, oneway: true, buildings: true, reports: true };
     const src = (data, extra = {}) => ({ type: 'geojson', data, ...extra }), empty = { type: 'FeatureCollection', features: [] };
     const sky = (b) => { const [s, h, f] = PALETTE[b].sky; return { 'sky-color': s, 'horizon-color': h, 'fog-color': f, 'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.75, 'fog-ground-blend': 0.72, 'atmosphere-blend': 0 }; };
     const light = (b) => ({ anchor: 'map', position: [1.3, 215, 42], color: '#ffffff', intensity: PALETTE[b].light });
     const map = new maplibregl.Map({
-      container, center: C.ll([-500, 240]), zoom: 13.6, minZoom: 11.6, maxZoom: 18.6, maxPitch: 72, maxBounds: innerWidth < 768 ? [[C.bounds[0][0], C.bounds[0][1] - 0.045], [C.bounds[1][0], C.bounds[1][1] + 0.01]] : [[C.bounds[0][0] - 0.02, C.bounds[0][1]], C.bounds[1]], attributionControl: false, dragRotate: true, fadeDuration: still ? 0 : 200, renderWorldCopies: false, pixelRatio: Math.min(2, devicePixelRatio || 1),
+      container, center: C.ll([-500, 240]), zoom: 13.6, minZoom: 11.6, maxZoom: 18.6, maxPitch: 72, maxBounds: innerWidth < 768 ? [[C.bounds[0][0], C.bounds[0][1] - 0.045], [C.bounds[1][0], C.bounds[1][1] + 0.01]] : C.bounds, attributionControl: false, dragRotate: true, fadeDuration: still ? 0 : 200, renderWorldCopies: false, pixelRatio: Math.min(2, devicePixelRatio || 1),
       style: { version: 8, sources: {}, layers: [{ id: 'bg0', type: 'background', paint: { 'background-color': PALETTE[base].bg } }], sky: sky(base), light: light(base) },
     });
     map.touchZoomRotate.enableRotation(); map.keyboard.enable();
@@ -233,7 +233,7 @@
     const far = () => rep.forEach(({ r, e }) => e.classList.toggle('is-far', !!way && !way.pts.some((q) => Math.hypot(q[0] - r.x, q[1] - r.y) < 90)));
     const cat = (p) => (CAT[p.cat] || CAT.pin);
     const api = {
-      live: false, map, ready, setBase, showRoutes, clearRoutes, driven, get base() { return now; }, shown,
+      live: false, map, ready, setBase, resize() { map.resize(); }, showRoutes, clearRoutes, driven, get base() { return now; }, shown,
       layers: { traffic: ['Live traffic', 'Clear, slow and jammed roads'], names: ['Names', 'Roads and districts'], pois: ['Places', 'Food, petrol, hotels and more'], transit: ['Rail', 'MRT and ERL, with their stations'], reports: ['Reports', 'Accidents, roadworks, floods'], oneway: ['One-way arrows', 'When you zoom in'], buildings: ['3D buildings', 'When you zoom in'] },
       toggle(key, v) { shown[key] = v; (GROUPS[key] || []).forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none')); if (key === 'reports') container.classList.toggle('no-reports', !v); },
       lights(v) { lightsOn = v; },

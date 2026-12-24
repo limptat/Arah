@@ -512,9 +512,10 @@
 :is(.pill-live, .text-ok) .live-dot:not(.text-abyss):where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)),
 .live-dot.text-ok:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: var(--color-ok-mark); }
 
-/* ── Workspace: the map and what floats on it (home.html) ───────────────────
-   One full-screen map. On the left the deck: the route card (from, to) and the sheet with the current screen.
-   On the right the map tools. While driving the deck leaves and the drive display takes over.
+/* ── Workspace: the panel and the map (home.html) ───────────────────────────
+   On the left the deck: the route card (from, to) and the sheet with the current screen, in one panel fixed to the left
+   edge, as the sidebar of AIROV's Vision page. The map fills the rest, beside the panel and never under it, with the map
+   tools on its right. While driving the deck leaves, the map takes the whole window and the drive display takes over.
    Below 768px the sheet comes up from the bottom, with the three places of the app in a dock under it. */
 @layer components {
   /* What stands out, in this order, on every screen:
@@ -529,13 +530,12 @@
   .link-quiet { @apply cursor-pointer rounded-sm text-[13px] font-medium text-ice/60 underline-offset-2 outline-offset-2 transition-colors hover:text-ice hover:underline focus-visible:outline-2 focus-visible:outline-electric light:text-ice/70; }
 
   /* The page: exactly the window, never scrolling */
-  .app { @apply relative h-dvh overflow-hidden bg-abyss; --deck: 24.5rem; --gap: 0.75rem; --dock: 0px; --foot: 0.75rem; }
-  /* The map, behind everything. A ring shows when it has keyboard focus */
-  .app-map { @apply absolute inset-0; }
+  .app { @apply relative h-dvh overflow-hidden bg-abyss; --deck: 24.5rem; --side: var(--deck); --dock: 0px; --foot: 0.75rem; }      /* --side: what the panel takes from the map */
+  /* The map, from the panel to the right edge. A ring shows when it has keyboard focus */
+  .app-map { @apply absolute inset-0; left: var(--side); }
   /* On Google Maps its logo and terms stay in view at the foot of the map: what floats there sits above them,
      and on a phone the map ends where the sheet begins */
   [data-map-source="google"] .app { --foot: 2.125rem; }
-  [data-map-source="google"] .deck { padding-bottom: var(--foot); }
   [data-map-source="google"] .app-map { bottom: var(--cut, 0px); }
   .map-foot { bottom: var(--foot); }
   .map-kind { @apply cursor-pointer rounded-md bg-trench/85 px-2 py-1 outline-offset-2 hover:bg-trench hover:text-ice focus-visible:outline-2 focus-visible:outline-electric; }
@@ -543,12 +543,23 @@
   .map-credit { @apply rounded-md bg-trench/85 px-2 py-1 outline-offset-2 hover:bg-trench hover:text-ice focus-visible:outline-2 focus-visible:outline-electric; }
   [data-map-source="google"] :is(.map-kind, .map-credit) { @apply hidden; }
   .app-map canvas { @apply outline-none; }
+  /* The map has a look of its own (Map layers: night, day, satellite), apart from Mode, which is for the panels. app.js puts
+     data-color-mode on [data-map-tone]: the map with its pins, the labels at its foot and the haze follow the map, not Mode */
+  [data-loading][data-color-mode="dark"] .logo-for-dark, [data-loading][data-color-mode="light"] .logo-for-light { display: block; }
+  [data-loading][data-color-mode="dark"] .logo-for-light, [data-loading][data-color-mode="light"] .logo-for-dark { display: none; }
   .app-map:has(canvas:focus-visible)::after { content: ""; @apply pointer-events-none absolute inset-0 z-10 outline-2 -outline-offset-4 outline-electric; }
 
   /* What floats over the map: solid panels, so text never sits on streets */
   .float { @apply rounded-2xl border border-ice/[0.09] bg-trench shadow-xl shadow-shade/35 light:border-ice/10 light:shadow-lg light:shadow-shade/25; }
-  .deck { @apply pointer-events-none absolute inset-y-0 left-0 z-20 flex flex-col transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none; padding: var(--gap); gap: var(--gap); width: calc(var(--deck) + var(--gap) * 2); }
+  .deck { @apply pointer-events-none absolute inset-y-0 left-0 z-20 flex flex-col transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none; width: var(--deck); }
   .deck > * { @apply pointer-events-auto; }
+  /* Beside the map the deck does not float: full height on the left edge, one hairline to the map, no gap, corners or shadow.
+     On a phone its two parts lie over the map, so there they stay floating */
+  @media (width >= 48rem) {
+    .deck { @apply pointer-events-auto border-r border-ice/[0.07] bg-trench light:border-ice/10; }
+    .deck > .float { @apply rounded-none border-0 bg-transparent shadow-none; }
+    .deck > .sheet { @apply flex-1 border-t border-ice/[0.07] light:border-ice/10; }
+  }
 
   /* From and to: two lines joined by the route between them. The destination is the larger one: it is what you are asked */
   .trip-fields { @apply relative rounded-xl border border-ice/10 bg-abyss/60 transition-[border-color,box-shadow] focus-within:border-electric focus-within:ring-4 focus-within:ring-electric/15 light:border-ice/15; }
@@ -692,7 +703,7 @@
   .street-now { @apply absolute left-1/2 z-20 max-w-[min(22rem,70vw)] -translate-x-1/2 truncate rounded-full border border-ice/10 bg-trench/95 px-3.5 py-1.5 text-sm font-medium text-ice/85 shadow-md shadow-shade/25; bottom: calc(var(--foot) + 7rem); }
 
   /* A short message at the top of the map, with Undo when there is something to undo */
-  .map-toast { @apply absolute left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-xl bg-ice py-2.5 pr-3 pl-4 text-sm font-medium text-abyss shadow-xl shadow-shade/40 transition-[opacity,translate] duration-200 starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none; top: 1rem; width: max-content; max-width: calc(100vw - 1.5rem); }
+  .map-toast { @apply absolute z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-xl bg-ice py-2.5 pr-3 pl-4 text-sm font-medium text-abyss shadow-xl shadow-shade/40 transition-[opacity,translate] duration-200 starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none; top: 1rem; left: calc(50% + var(--side) / 2); width: max-content; max-width: calc(100vw - var(--side) - 1.5rem); }
   .map-toast .link { @apply text-[#026BE3] light:text-[#7CC4FF]; }
   /* The map's scale bar */
   .scale { @apply h-1.5 border-x-2 border-b-2 border-current; }
@@ -702,8 +713,8 @@
 
   /* Phones and small tablets */
   @media (width < 48rem) {
-    .app { --deck: 100vw; --dock: calc(3.75rem + env(safe-area-inset-bottom)); }
-    .deck { @apply inset-x-0 w-auto; padding: 0; gap: 0; }
+    .app { --deck: 100vw; --side: 0px; --dock: calc(3.75rem + env(safe-area-inset-bottom)); }
+    .deck { @apply inset-x-0 w-auto; }
     .deck > .route-panel { @apply absolute; inset: 0.625rem 0.625rem auto; }
     .deck > .sheet { @apply absolute inset-x-0 rounded-b-none border-x-0 border-b-0; bottom: var(--dock); height: var(--sheet, 50dvh); transition: height 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
     .deck > .sheet.is-dragging { transition: none; }
@@ -721,7 +732,6 @@
     .map-foot { left: 0.625rem; right: auto; bottom: calc(var(--cut, 0px) + 0.5rem); }
     .map-foot > :not(.map-credit) { display: none !important; }
     .drive-bar { bottom: calc(var(--foot) + env(safe-area-inset-bottom)); }
-    [data-map-source="google"] .deck { padding-bottom: 0; }
     [data-map-source="google"] .sheet { @apply rounded-t-none; }
     .speed { bottom: calc(var(--foot) + 7.5rem + env(safe-area-inset-bottom)); }
     .street-now { bottom: calc(var(--foot) + 8rem + env(safe-area-inset-bottom)); left: calc(50% + 2.5rem); max-width: 48vw; }
@@ -731,7 +741,8 @@
   @media (width < 48rem) and (height < 48rem) { .tools-browse { @apply flex-row; } .app[data-view="route"] .tools-browse { @apply hidden; } }
 
   /* While driving, only the drive display is on the map */
-  .app[data-view="drive"] .deck { @apply pointer-events-none -translate-x-6 opacity-0; }
+  .app[data-view="drive"] { --side: 0px; }
+  .app[data-view="drive"] .deck { @apply pointer-events-none -translate-x-6 opacity-0 md:-translate-x-full; }
   .app[data-view="drive"] .deck > * { @apply pointer-events-none; }
   .app[data-view="drive"] :is(.dock, .map-foot > :not(.map-credit), .tools-browse) { display: none !important; }
   @media (width < 48rem) { .app[data-view="drive"] .map-foot { left: auto; right: 0.625rem; bottom: calc(var(--foot) + 10.75rem + env(safe-area-inset-bottom)); } }

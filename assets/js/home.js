@@ -16,7 +16,7 @@
    call goes through when(), and a screen shows its shape while it waits.
    ────────────────────────────────────────────────────────────────────────── */
 (async () => {
-  const { city: C, icon, turnIcon, colorMode, session, google: G } = ARAH;
+  const { city: C, icon, turnIcon, colorMode, mapBase, session, google: G } = ARAH;
 
   /* ── Google Maps or the example map ─────────────────────────────────────── */
   const OFF = 'arah.googleOff', off = { get() { try { return sessionStorage.getItem(OFF); } catch { return ''; } }, set(v) { try { if (v) sessionStorage.setItem(OFF, v); else sessionStorage.removeItem(OFF); return true; } catch { return false; } } };
@@ -27,7 +27,7 @@
   document.documentElement.dataset.mapSource = live ? 'google' : 'demo';
   const when = (v, use, no = () => {}) => (typeof v?.then === 'function' ? v.then(use, no) : use(v));
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
-  const app = $('.app'), body = $('[data-body]'), foot = $('[data-foot]'), sheet = $('[data-sheet]'), panel = $('.route-panel');
+  const app = $('.app'), body = $('[data-body]'), foot = $('[data-foot]'), sheet = $('[data-sheet]'), panel = $('.route-panel'), mapBox = $('.app-map');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => innerWidth < 768;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -59,7 +59,7 @@
   const own = Object.fromEntries(Object.keys(OWN).map((k) => [k, keep.get(mine(k), null) || (live ? null : { ...C.identify(k === 'home' ? street(-2500, -1960) : street(330, 900)), id: k, fixed: k, name: OWN[k], one: 'Saved place' })]));
   const S = {
     view: 'explore', back: [], field: null, me: { ...ME }, from: ME, to: null, stops: [], place: null, cat: 'petrol', list: [], filter: { open: false, top: false, space: false, sort: 'near' }, area: null,
-    mode: 'drive', tolls: keep.get('tolls', true), routes: [], sel: 0, times: {}, leave: 0, steps: false, plan: false, voice: keep.get('voice', true), base: null, savedList: 'all',
+    mode: 'drive', tolls: keep.get('tolls', true), routes: [], sel: 0, times: {}, leave: 0, steps: false, plan: false, voice: keep.get('voice', true), savedList: 'all',
     saved: keep.get(mine('saved'), null) || (live ? [] : [['DPulze Shopping Centre', 'fav'], ['Taman Tasik Cyberjaya', 'fav'], ['Masjid Raja Haji Fi Sabilillah', 'fav'], ['Masjid Putra', 'go'], ['Taman Botani Putrajaya', 'go'], ['Alamanda', 'go']].map(([n, l]) => ({ ...slim(named(n)), list: l }))),
     recent: keep.get(mine('recent'), null) || (live ? [] : ['DPulze Shopping Centre', 'Masjid Putra', 'Hospital Cyberjaya'].map((n) => slim(named(n)))), trips: live ? keep.get(mine('trips'), []).map((t) => ({ ...t, t: new Date(t.t) })) : null, reports: [],
     ask: 0, wait: false, err: '', hits: null, pool: null, later: null, setting: null,   // what is being asked, what came back, and Home or Work while you set it
@@ -89,10 +89,9 @@
     if (S.view === 'drive') return { top: phone() ? 170 : 40, right: 40, bottom: phone() ? 210 : 130, left: phone() ? 20 : 40 };
     if (phone() && live) return { top: panel.getBoundingClientRect().bottom - r.top + 6, right: 12, bottom: 40, left: 12 };   // Google's map ends at the sheet, so its logo shows
     if (phone()) return { top: panel.getBoundingClientRect().bottom - r.top + 6, right: 12, bottom: SNAP[S.snap || 'half']() + $('.dock').offsetHeight + 6, left: 12 };   // where the sheet will be, not where it is on its way
-    return { top: 12, right: 64, bottom: 24, left: $('[data-deck]').getBoundingClientRect().width };
+    return { top: 12, right: 64, bottom: 24, left: 12 };          // the panel is beside the map, not on it
   };
-  const wanted = () => S.base || (colorMode.get() === 'light' ? 'day' : 'night');
-  const m = (live ? G.createMap : ARAH.createMap)($('[data-map]'), { base: wanted(), pad, on: {
+  const m = (live ? G.createMap : ARAH.createMap)($('[data-map]'), { base: mapBase.get(), pad, on: {
     place: (p) => S.view !== 'drive' && openPlace(p), placeId: (id) => { if (S.view === 'drive') return; closePopups(); const n = ++S.ask; when(D.details(id), (p) => n === S.ask && (S.setting ? setOwn(p) : openPlace(p)), (e) => toast(G.why(e, 'Places API (New)'))); },
     point: (q) => {
       if (S.view === 'drive') return; closePopups(); if (S.view === 'search' && !S.setting) return leaveSearch();
@@ -100,7 +99,8 @@
     },
     alt: (i) => choose(i), drag: () => { if (S.view === 'drive') freeCamera(); }, moved: () => { if (S.view === 'results') showAgain(); }, move: scale,
   } });
-  colorMode.subscribe(() => { if (S.base !== 'satellite') S.base = null; m.setBase(wanted()); if (!$('[data-popup="layers"]').hidden) drawLayers(); });
+  // In a drive the map takes the panel's room too. It has to know its new size before the camera moves
+  let mapWidth = mapBox.clientWidth; const fitMap = () => { if (mapBox.clientWidth !== mapWidth) { mapWidth = mapBox.clientWidth; m.resize(); } };
   function scale() {
     const { bearing, pitch, mpp: d } = m.state(), want = d * 72, p = 10 ** Math.floor(Math.log10(want)), n = [5, 2, 1].find((k) => k * p <= want) * p;
     $('[data-scale-text]').textContent = n >= 1000 ? `${n / 1000} km` : `${n} m`; $('[data-scale]').style.width = `${n / d}px`;
@@ -280,7 +280,7 @@
   function show(view, { push = true, focus = true, snap } = {}) {
     if (push && S.view !== view && S.view !== 'search') S.back.push({ view: S.view, place: S.place, cat: S.cat, area: S.area });
     if (ROOT.includes(view)) S.back = [];
-    S.view = view; S.saving = false; if (view !== 'search' && S.setting) { S.setting = null; prompt(); } app.dataset.view = view; closePopups();
+    S.view = view; S.saving = false; if (view !== 'search' && S.setting) { S.setting = null; prompt(); } app.dataset.view = view; fitMap(); closePopups();
     $$('[data-tabs]').forEach((t) => { t.hidden = t.classList.contains('app-tabs') && !ROOT.includes(view); $$('[data-go]', t).forEach((g) => (g.dataset.go === view || (view !== 'saved' && view !== 'trips' && g.dataset.go === 'explore') ? g.setAttribute('aria-current', 'page') : g.removeAttribute('aria-current'))); });
     size(snap || ({ search: 'full', route: 'tall', drive: 'half' })[view] || 'half');
     render({ focus, top: true });
@@ -443,7 +443,7 @@
   function showAgain() {                                    // the map moved while a list is open: offer to search there
     if ($('[data-again]')) return; const c = m.centre(); if (C.dist(c, S.area || S.me) < 600) return;
     const b = document.createElement('button'); b.type = 'button'; b.dataset.again = ''; b.className = 'btn btn-primary absolute z-20 rounded-full shadow-xl shadow-shade/40'; b.innerHTML = `${icon('search', 'size-4')}Search this area`;
-    const p = pad(); Object.assign(b.style, { top: `${p.top + (phone() ? 8 : 6)}px`, left: `${(p.left + app.clientWidth - p.right) / 2}px`, transform: 'translateX(-50%)' });
+    const p = pad(); Object.assign(b.style, { top: `${p.top + (phone() ? 8 : 6)}px`, left: `${mapBox.offsetLeft + (p.left + mapBox.clientWidth - p.right) / 2}px`, transform: 'translateX(-50%)' });
     b.onclick = () => { b.remove(); S.area = m.centre(); look(false); render({ top: true }); if (S.pool) placeResults(false); }; app.appendChild(b);
   }
   const store = () => keep.set(mine('saved'), S.saved);
@@ -473,7 +473,7 @@
       }, (e) => toast(G.why(e, 'Places API (New)')));
     }, unstop: (i) => { S.stops.splice(+i, 1); openRoute({ push: false }); },
     start: () => startDrive(), again: (i) => { const t = S.trips[+i]; S.from = t.from; S.to = t.to; S.stops = []; S.mode = 'drive'; openRoute(); }, rate: () => { S.rated = true; render(); },
-    base: (b) => { S.base = b === (colorMode.get() === 'light' ? 'day' : 'night') ? null : b; m.setBase(b); drawLayers(); $(`[data-do="base:${b}"]`).focus(); }, layer: (k) => { m.toggle(k, !m.shown[k]); $(`[data-do="layer:${k}"]`).setAttribute('aria-checked', String(m.shown[k])); }, 'close-popup': () => closePopups(),
+    base: (b) => { mapBase.set(b); m.setBase(b); drawLayers(); $(`[data-do="base:${b}"]`).focus(); }, layer: (k) => { m.toggle(k, !m.shown[k]); $(`[data-do="layer:${k}"]`).setAttribute('aria-checked', String(m.shown[k])); }, 'close-popup': () => closePopups(),
     report: (t) => { const p = drive ? { x: drive.p[0], y: drive.p[1] } : S.me, [title, ic, tone] = REPORT[t], r = { ...(live ? { type: t, title, icon: ic, tone, ago: 0, slow: 0, road: (drive ? seg(drive.d).name : S.me.road) || S.me.name } : report(t, p.x, p.y, 0, 0)), x: p.x, y: p.y, id: `r${Date.now()}` }; S.reports.unshift(r); drawReports(); closePopups(); if (S.view === 'explore') render(); toast(`${r.title} reported on ${r.road}. Thank you.`); },
     pref: (k) => { if (k === 'voice') { S.voice = !S.voice; keep.set('voice', S.voice); } else { S.tolls = !S.tolls; keep.set('tolls', S.tolls); if (S.view === 'route') openRoute({ push: false }); } syncOptions(); },
     google: () => { closePopups(); connect(); }, 'google-off': () => { G.setKey(''); off.set('user'); location.reload(); }, 'close-dialog': () => $('[data-connect]').close(),

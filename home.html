@@ -23,8 +23,8 @@
   <main class="app" data-view="explore">
 
     <!-- ▼ app-map -->
-    <div class="app-map"><div class="size-full" data-map></div></div>
-    <div class="absolute inset-0 z-10 grid place-items-center bg-abyss transition-opacity duration-500" data-loading>
+    <div class="app-map" data-map-tone><div class="size-full" data-map></div></div>
+    <div class="absolute inset-y-0 right-0 left-(--side) z-10 grid place-items-center bg-abyss text-ice transition-opacity duration-500" data-loading data-map-tone>
       <div class="flex flex-col items-center gap-5">
         <img src="assets/img/arah-symbol-reversed.svg" alt="" class="logo-for-dark size-14" /><img src="assets/img/arah-symbol.svg" alt="" class="logo-for-light size-14" />
         <p class="text-sm font-medium text-ice/65" role="status">Drawing the map</p>
@@ -32,7 +32,7 @@
     </div>
     <!-- ▲ app-map -->
 
-    <!-- ▼ app-deck: the route card and the sheet -->
+    <!-- ▼ app-deck: the panel on the left edge, with the route card and the sheet -->
     <div class="deck" data-deck>
       <section class="route-panel float p-3" aria-label="Plan a trip">
         <div class="app-head mb-3 flex items-center justify-between gap-3 pl-1">
@@ -104,10 +104,10 @@
 
     <section class="popup float" data-popup="layers" hidden aria-label="Map layers"></section>
     <section class="popup float" data-popup="report" hidden aria-label="Report something on the road"></section>
-    <section class="menu account-menu absolute z-40 p-2" id="account" data-popup="account" hidden aria-label="Your account" style="top: 3.75rem; left: min(var(--deck) - 17.25rem, 100vw - 18.75rem)"></section>
+    <section class="menu account-menu absolute top-15 left-[calc(var(--deck)-18.75rem)] z-40 p-2 md:top-12.5" id="account" data-popup="account" hidden aria-label="Your account"></section>
 
     <!-- Foot of the map: scale, and what kind of map this is -->
-    <div class="map-foot pointer-events-none absolute right-3 z-10 flex items-end gap-3 text-xs font-medium text-ice/70">
+    <div data-map-tone class="map-foot pointer-events-none absolute right-3 z-10 flex items-end gap-3 text-xs font-medium text-ice/70">
       <a class="map-credit pointer-events-auto" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
       <button type="button" class="map-kind tap pointer-events-auto" data-do="google">Cyberjaya, sample traffic</button>
       <span class="map-scale flex flex-col items-center gap-1 rounded-md bg-trench/85 px-2 py-1 tabular-nums"><span data-scale-text></span><span class="scale" data-scale></span></span>
@@ -115,7 +115,7 @@
 
     <!-- ▼ app-drive: the drive display. home.js fills it while you drive -->
     <div class="drive" data-drive aria-live="off">
-      <div class="drive-haze"></div>
+      <div class="drive-haze" data-map-tone></div>
       <div class="drive-top">
         <div class="turn" data-turn role="status"></div>
         <div data-alert></div>

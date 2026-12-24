@@ -24,7 +24,7 @@ Double-click `index.html` (or `login.html`, or `home.html` for the map). Everyth
 - Choose **Explore the demo** to go straight in.
 - On the map: type *pantai* in **Where to?**, or tap anywhere on the map, then **Directions** and **Start navigation**. Press **×1** to drive faster. On the way to *Pantai Senja* a faster way is offered.
 - Tap a category (Petrol, Food, EV …), move the map and press **Search this area**.
-- Open **Map layers** for day, night and satellite, and turn on **3D view** under it.
+- Open **Map layers** for the look of the map: day, night or satellite, and turn on **3D view** under it. The look of the map and **Mode** are two separate settings: Mode changes the panels and controls, never the map.
 - Narrow the window below 1024 px: the city becomes a slim banner above the form.
 
 **Prototype-only behaviour** (remove or replace for production)
@@ -55,7 +55,7 @@ platform/
 │  ├─ vendor/maplibre/   MapLibre GL JS 5.24.2 (BSD-3-Clause), which draws the map
 │  └─ js/
 │     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice and takes it along
-│     ├─ app.js          the demo seats and the session (the app shell joins it with the first workspace page)
+│     ├─ app.js          the demo seats, the session and the look of the map (the app shell joins it with the first workspace page)
 │     ├─ login.js        the city's traffic and routes, sign in, the demo seats
 │     ├─ icons.js        Lucide icons and the turn arrows
 │     ├─ map-config.js   the Google Maps key (empty) and where the map opens
@@ -130,7 +130,7 @@ The token names describe a role, so in light mode `ice` is the dark text colour 
 
 ## The map page
 
-One full-screen map with a deck on the left (the route card on top, the sheet with the current screen under it) and the map tools on the right. While driving, the deck leaves and the drive display takes over. Below 768px the sheet comes up from the bottom (drag its grip) with Explore, Saved and Trips in a dock.
+A panel on the left (the deck: the route card on top, the sheet with the current screen under it) and the map beside it, with the map tools on its right. The panel does not float: it is fixed to the left edge at full height with one hairline to the map, as the sidebar of AIROV's Vision page (24 Dec 2026). The map starts where the panel ends (`--side`) and is never under it. While driving, the panel leaves, the map takes the whole window and the drive display takes over. Below 768px the sheet comes up from the bottom (drag its grip) with Explore, Saved and Trips in a dock.
 
 | Address | Screen |
 | --- | --- |
@@ -150,7 +150,8 @@ One full-screen map with a deck on the left (the route card on top, the sheet wi
   3. *What explains it*: kinds, addresses and the label over a group (`section-title`), 13px at 65%.
 
   Status colours stay on their own words and dots. In a list the name leads, so the icon keeps its colour and its tile does not. With a route on the map, traffic on other roads and reports away from the route (`is-far`) step back.
-- **The look of the map** is in `PALETTE` in `map.js`: one list of layers, three palettes. The night map is navy with slate-blue streets so the route is always the brightest line: Sea Blue at the start to Electric Cyan at the destination, the two chevrons of the logo. The base map follows the colour mode until someone picks another.
+- **The look of the map** is in `PALETTE` in `map.js`: one list of layers, three palettes. The night map is navy with slate-blue streets so the route is always the brightest line: Sea Blue at the start to Electric Cyan at the destination, the two chevrons of the logo. Day is the default, and the look is picked in **Map layers** only.
+- **Mode and the map are separate** (24 Dec 2026). Mode (`theme.js`, `arah.colorMode.own`) is for the panel, the map tools, the windows and the drive display. The look of the map (`ARAH.mapBase` in `app.js`, `arah.mapBase`) is for the map and what is drawn on it: pins, the labels at its foot, the haze in a drive. Those elements have `data-map-tone`, which gives them the map's light or dark tokens whatever Mode is. Neither setting ever changes the other; both are remembered in the browser.
 - **Place colours** (`CAT` in `map.js`) tell kinds of places apart and always come with an icon. They are not status colours.
 - **Two maps, the same screens.** `home.js` talks to a map with one set of calls (`ARAH.createMap` in `map.js`, `ARAH.google.createMap` in `google.js`) and to one set of answers (`search`, `around`, `identify`, `plan`), from `city.js` or from Google. Another provider needs only those.
 - **The example map** is made by `resources/map/cyberjaya.py` in the local folder, from the OpenStreetMap extract beside it: `python3 cyberjaya.py cyberjaya-osm.json.gz ../../platform/assets/data/city-data.js` (needs `pip install shapely`). `city.py` there made the invented city it replaced.
@@ -200,6 +201,7 @@ Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet),
 | `google.js` | The same `<app-map>` and services on Google Maps, chosen by a provider in `app.config.ts` |
 | `city.js` | `MapDataService` (search, around, identify), `RoutingService` (plan) |
 | `app.js` → `session`, `ROLE_LABEL` | `SessionService` (auth guard + current user), a `Role` type |
+| `app.js` → `mapBase` | `MapBaseService`: a signal of its own for day, night or satellite, never derived from `ThemeService` |
 | `theme.js` | `ThemeService` (a mode signal; an effect sets `data-color-mode` and saves the choice) + `<app-mode-switch>`; keep the first-paint part as a short script in `index.html` |
 
 ## Keeping everything in step

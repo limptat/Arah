@@ -137,7 +137,7 @@
     }
     let doneAt = -99;
     const api = {
-      live: true, ready, setBase, showRoutes, clearRoutes: gone, get base() { return now; }, shown, layers: { traffic: ['Live traffic', 'Clear, slow and jammed roads'], transit: ['Public transport', 'Rail and bus lines'], reports: ['Reports', 'What you report on the road'] },
+      live: true, ready, setBase, resize() {}, showRoutes, clearRoutes: gone, get base() { return now; }, shown, layers: { traffic: ['Live traffic', 'Clear, slow and jammed roads'], transit: ['Public transport', 'Rail and bus lines'], reports: ['Reports', 'What you report on the road'] },
       driven(/** @type {any} */ r, /** @type {number} */ d) { if (!route || Math.abs(d - doneAt) < 4) return; doneAt = d; route.past.setPath([...r.pts.filter((/** @type {any} */ _, /** @type {number} */ n) => r.cum[n] < d), C.pointAt(r.pts, r.cum, d)].map((q) => at({ x: q[0], y: q[1] }))); },
       toggle(/** @type {'traffic'|'transit'|'reports'} */ k, /** @type {boolean} */ v) { shown[k] = v; const l = k === 'traffic' ? traffic : k === 'transit' ? transit : null; if (l) { if (v) put(l); else off(l); } if (k === 'reports') box.classList.toggle('no-reports', !v); },
       lights() {}, focus() {},
