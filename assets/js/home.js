@@ -29,7 +29,7 @@
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
   const app = $('.app'), body = $('[data-body]'), foot = $('[data-foot]'), sheet = $('[data-sheet]'), panel = $('.route-panel'), mapBox = $('.app-map');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => innerWidth < 768;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => innerWidth < 768, panelHidden = () => app.dataset.panel === 'hidden' && !phone();
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   /* ── Words for numbers ──────────────────────────────────────────────────── */
@@ -89,7 +89,7 @@
     if (S.view === 'drive') return { top: phone() ? 170 : 40, right: 40, bottom: phone() ? 210 : 130, left: phone() ? 20 : 40 };
     if (phone() && live) return { top: panel.getBoundingClientRect().bottom - r.top + 6, right: 12, bottom: 40, left: 12 };   // Google's map ends at the sheet, so its logo shows
     if (phone()) return { top: panel.getBoundingClientRect().bottom - r.top + 6, right: 12, bottom: SNAP[S.snap || 'half']() + $('.dock').offsetHeight + 6, left: 12 };   // where the sheet will be, not where it is on its way
-    return { top: 12, right: 64, bottom: 24, left: 12 };          // the panel is beside the map, not on it
+    return { top: 12, right: 64, bottom: 24, left: panelHidden() ? 64 : 12 };          // the panel is beside the map, not on it. Hidden, its button is
   };
   const m = (live ? G.createMap : ARAH.createMap)($('[data-map]'), { base: mapBase.get(), pad, on: {
     place: (p) => S.view !== 'drive' && openPlace(p), placeId: (id) => { if (S.view === 'drive') return; closePopups(); const n = ++S.ask; when(D.details(id), (p) => n === S.ask && (S.setting ? setOwn(p) : openPlace(p)), (e) => toast(G.why(e, 'Places API (New)'))); },
@@ -101,6 +101,21 @@
   } });
   // In a drive the map takes the panel's room too. It has to know its new size before the camera moves
   let mapWidth = mapBox.clientWidth; const fitMap = () => { if (mapBox.clientWidth !== mapWidth) { mapWidth = mapBox.clientWidth; m.resize(); } };
+  /* The panel can be hidden, so the map has the whole window. What needs it brings it back by itself: a place you press on the map,
+     "/", a new screen. It is not remembered: the page always opens with it */
+  const deck = $('[data-deck]'), PANEL_MS = 300; let panelTimer;                  // as long as the deck's transition in styles.css
+  function setPanel(open, { slide = true, focus = false } = {}) {
+    clearTimeout(panelTimer); closePopups();
+    // the streets stay where they are on the screen while the map grows or shrinks on its left
+    const to = (state) => { const was = mapBox.clientWidth; if (state) app.dataset.panel = state; else delete app.dataset.panel; mapWidth = mapBox.clientWidth; if (mapWidth !== was) m.resize((mapWidth - was) / 2); };
+    if (!open) to('hidden');
+    else if (slide && !still) { to('opening'); panelTimer = setTimeout(to, PANEL_MS); }
+    else { deck.style.transition = 'none'; to(); deck.getBoundingClientRect(); deck.style.transition = ''; }
+    deck.inert = panelHidden();
+    if (focus) $(`[data-panel-toggle="${open ? 'hide' : 'show'}"]`).focus({ preventScroll: true });
+  }
+  $$('[data-panel-toggle]').forEach((b) => b.addEventListener('click', () => setPanel(b.dataset.panelToggle === 'show', { focus: true })));
+  addEventListener('resize', () => { deck.inert = panelHidden(); });
   function scale() {
     const { bearing, pitch, mpp: d } = m.state(), want = d * 72, p = 10 ** Math.floor(Math.log10(want)), n = [5, 2, 1].find((k) => k * p <= want) * p;
     $('[data-scale-text]').textContent = n >= 1000 ? `${n / 1000} km` : `${n} m`; $('[data-scale]').style.width = `${n / d}px`;
@@ -280,7 +295,7 @@
   function show(view, { push = true, focus = true, snap } = {}) {
     if (push && S.view !== view && S.view !== 'search') S.back.push({ view: S.view, place: S.place, cat: S.cat, area: S.area });
     if (ROOT.includes(view)) S.back = [];
-    S.view = view; S.saving = false; if (view !== 'search' && S.setting) { S.setting = null; prompt(); } app.dataset.view = view; fitMap(); closePopups();
+    S.view = view; S.saving = false; if (view !== 'search' && S.setting) { S.setting = null; prompt(); } app.dataset.view = view; if (view !== 'drive' && app.dataset.panel) setPanel(true, { slide: false }); fitMap(); closePopups();
     $$('[data-tabs]').forEach((t) => { t.hidden = t.classList.contains('app-tabs') && !ROOT.includes(view); $$('[data-go]', t).forEach((g) => (g.dataset.go === view || (view !== 'saved' && view !== 'trips' && g.dataset.go === 'explore') ? g.setAttribute('aria-current', 'page') : g.removeAttribute('aria-current'))); });
     size(snap || ({ search: 'full', route: 'tall', drive: 'half' })[view] || 'half');
     render({ focus, top: true });
@@ -493,9 +508,9 @@
   body.addEventListener('mouseover', (e) => { const r = e.target.closest('[data-id]'); $$('.cat-pin.is-lit').length && S.list.forEach((p) => m.light(p.id, false)); if (r) m.light(r.dataset.id, true); }); body.addEventListener('mouseleave', () => S.list.forEach((p) => m.light(p.id, false)));
   document.addEventListener('keydown', (e) => {
     const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName);
-    if (e.key === 'Escape') { if (popups.some((p) => !p.hidden)) return closePopups(); if (S.view === 'drive') return; if (!ROOT.includes(S.view)) goBack(); }
+    if (e.key === 'Escape') { if (popups.some((p) => !p.hidden)) return closePopups(); if (S.view === 'drive' || panelHidden()) return; if (!ROOT.includes(S.view)) goBack(); }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === '/' && S.view !== 'drive') { e.preventDefault(); $('[data-field="to"]').focus(); }
+    if (e.key === '/' && S.view !== 'drive') { e.preventDefault(); if (panelHidden()) setPanel(true, { slide: false }); $('[data-field="to"]').focus(); }
   });
   function drawReports() { m.reports(S.reports, (r) => { toast(`${r.title} on ${r.road}${r.slow ? `, about ${r.slow} min slower` : ''}`); }); }
 

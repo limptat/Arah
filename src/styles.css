@@ -629,6 +629,14 @@
   .tools { @apply absolute right-3 z-20 flex flex-col gap-2; top: 0.75rem; }
   .tool-group { @apply flex flex-col rounded-xl border border-ice/[0.09] bg-trench shadow-lg shadow-shade/30 light:border-ice/10 light:shadow-shade/20; }
   .tool { @apply grid size-11 cursor-pointer place-items-center rounded-xl text-ice/70 transition-colors outline-offset-[-3px] hover:bg-ice/[0.07] hover:text-ice focus-visible:outline-2 focus-visible:outline-electric aria-pressed:text-electric aria-expanded:text-electric light:aria-pressed:text-sea light:aria-expanded:text-sea; }
+  /* The panel can be hidden (data-panel on .app, setPanel in home.js): it slides out and the map takes its room. This button, where
+     the panel was, brings it back. "opening" keeps the map under the panel until it is in. Not on phones: the grip does this there */
+  .panel-show { @apply absolute top-3 left-3 z-20 hidden; }
+  @media (width >= 48rem) {
+    .app:is([data-panel="hidden"], [data-panel="opening"]) { --side: 0px; }
+    .app[data-panel="hidden"] .deck { @apply -translate-x-full; }
+    .app[data-panel="hidden"]:not([data-view="drive"]) .panel-show { @apply flex transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none; }
+  }
   .popup { @apply absolute z-30 w-80 overflow-y-auto overscroll-contain p-4 transition-[opacity,translate] duration-150 ease-out starting:translate-x-1 starting:opacity-0 motion-reduce:transition-none; right: 4.25rem; top: 0.75rem; max-height: calc(100dvh - 1.5rem); scrollbar-width: thin; }
   .base { @apply cursor-pointer text-center text-[13px] font-medium text-ice/70 outline-none aria-checked:text-ice; }
   .base > span { @apply mb-1.5 block overflow-hidden rounded-lg border-2 border-ice/12 transition-colors; }

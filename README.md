@@ -130,7 +130,7 @@ The token names describe a role, so in light mode `ice` is the dark text colour 
 
 ## The map page
 
-A panel on the left (the deck: the route card on top, the sheet with the current screen under it) and the map beside it, with the map tools on its right. The panel does not float: it is fixed to the left edge at full height with one hairline to the map, as the sidebar of AIROV's Vision page (24 Dec 2026). The map starts where the panel ends (`--side`) and is never under it. While driving, the panel leaves, the map takes the whole window and the drive display takes over. Below 768px the sheet comes up from the bottom (drag its grip) with Explore, Saved and Trips in a dock.
+A panel on the left (the deck: the route card on top, the sheet with the current screen under it) and the map beside it, with the map tools on its right. The panel does not float: it is fixed to the left edge at full height with one hairline to the map, as the sidebar of AIROV's Vision page (24 Dec 2026). The map starts where the panel ends (`--side`) and is never under it. The button at the right of its header hides it, and the same button on the map brings it back (`setPanel` in `home.js`, `panel-show`); the streets keep their place on the screen meanwhile. It also comes back by itself when it is needed: a place pressed on the map, `/`, a new screen. It is not remembered, so the page always opens with the panel. While driving, the panel leaves, the map takes the whole window and the drive display takes over. Below 768px the sheet comes up from the bottom (drag its grip) with Explore, Saved and Trips in a dock.
 
 | Address | Screen |
 | --- | --- |
@@ -170,7 +170,7 @@ With a key, the page runs on Google Maps: real streets, places, traffic and rout
 - **For production:** make a map ID of your own (`googleMapId`) and style it in ARAH's colours; Google's test ID is for prototypes. Google lets you keep only a place's ID for good, so save IDs and ask for names and positions again.
 - `google.js` is checked against Google's own type definitions (`@types/google.maps`).
 
-Component classes of the page (`src/styles.css`, "Workspace: the map"): `app`, `float`, `deck`, `sheet`, `map-credit`, `trip-fields`, `app-tab`, `amount`, `section-title`, `link-quiet`, `place-row`, `cat-icon`, `cat-tile`, `quick`, `act`, `fact`, `modes`, `route-card`, `flow`, `tool`, `popup`, `base`, `turn`, `drive-bar`, `speed-now`, `speed-limit`, `map-toast`, `dock`, and the pins (`map-pin`, `cat-pin`, `report-pin`, `you-dot`, `nav-marker`).
+Component classes of the page (`src/styles.css`, "Workspace: the map"): `app`, `float`, `deck`, `panel-show`, `sheet`, `map-credit`, `trip-fields`, `app-tab`, `amount`, `section-title`, `link-quiet`, `place-row`, `cat-icon`, `cat-tile`, `quick`, `act`, `fact`, `modes`, `route-card`, `flow`, `tool`, `popup`, `base`, `turn`, `drive-bar`, `speed-now`, `speed-limit`, `map-toast`, `dock`, and the pins (`map-pin`, `cat-pin`, `report-pin`, `you-dot`, `nav-marker`).
 
 Shared component classes (the same set as Smart GeoRisk and AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
 `panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,

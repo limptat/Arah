@@ -233,7 +233,10 @@
     const far = () => rep.forEach(({ r, e }) => e.classList.toggle('is-far', !!way && !way.pts.some((q) => Math.hypot(q[0] - r.x, q[1] - r.y) < 90)));
     const cat = (p) => (CAT[p.cat] || CAT.pin);
     const api = {
-      live: false, map, ready, setBase, resize() { map.resize(); }, showRoutes, clearRoutes, driven, get base() { return now; }, shown,
+      live: false, map, ready, setBase, 
+      // shift: how far the map's middle moved on the screen, so the streets can stay where they are. Not in the middle of a flight
+      resize(shift = 0) { const hold = shift && !map.isMoving(); map.resize(); if (hold) map.panBy([-shift, 0], { duration: 0 }); },
+       showRoutes, clearRoutes, driven, get base() { return now; }, shown,
       layers: { traffic: ['Live traffic', 'Clear, slow and jammed roads'], names: ['Names', 'Roads and districts'], pois: ['Places', 'Food, petrol, hotels and more'], transit: ['Rail', 'MRT and ERL, with their stations'], reports: ['Reports', 'Accidents, roadworks, floods'], oneway: ['One-way arrows', 'When you zoom in'], buildings: ['3D buildings', 'When you zoom in'] },
       toggle(key, v) { shown[key] = v; (GROUPS[key] || []).forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none')); if (key === 'reports') container.classList.toggle('no-reports', !v); },
       lights(v) { lightsOn = v; },
