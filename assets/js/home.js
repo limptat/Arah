@@ -640,7 +640,7 @@
 
   /* ── Start ──────────────────────────────────────────────────────────────── */
   const who = session.get(); S.demo = !who || who.demo; S.fullName = S.demo ? 'Demo driver' : who.user; S.user = S.demo ? '' : who.user.split(/[ .@_]/)[0].replace(/^./, (c) => c.toUpperCase()); S.initials = S.fullName.split(/[ ._]/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-  $('[data-initials]').textContent = S.initials; $('[data-user]').textContent = S.demo ? 'Demo' : S.user;
+  $$('[data-initials]').forEach((e) => { e.textContent = S.initials; });
   // Each screen's address opens it with something in it, so any screen can be shown or shared on its own
   function open(view) {
     if (live && !['results', 'saved', 'trips', 'search', 'layers'].includes(view)) return clearTrip();

@@ -5,7 +5,7 @@
    Without one it runs on the built-in example map of Cyberjaya, so the prototype always opens.
 
    Two ways to give the key:
-     1. In the page: your account (top right of the route card) → Connect Google Maps. It is kept in that
+     1. In the page: your account (your initials, top right) → Google Maps. It is kept in that
         browser only, and is the way to use while designing: the key never gets into Git.
      2. Here, for a site you publish. Anyone who opens the page can read it, so restrict it to your own web
         address in Google Cloud first (Credentials → the key → Websites).

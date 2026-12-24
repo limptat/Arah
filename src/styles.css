@@ -629,6 +629,14 @@
   .tools { @apply absolute right-3 z-20 flex flex-col gap-2; top: 0.75rem; }
   .tool-group { @apply flex flex-col rounded-xl border border-ice/[0.09] bg-trench shadow-lg shadow-shade/30 light:border-ice/10 light:shadow-shade/20; }
   .tool { @apply grid size-11 cursor-pointer place-items-center rounded-xl text-ice/70 transition-colors outline-offset-[-3px] hover:bg-ice/[0.07] hover:text-ice focus-visible:outline-2 focus-visible:outline-electric aria-pressed:text-electric aria-expanded:text-electric light:aria-pressed:text-sea light:aria-expanded:text-sea; }
+  /* Your account: your initials in a round button, no name and no arrow. The name is in the menu it opens. On the map it heads the
+     column of tools and is as wide as they are; its ring is the panel colour, so it stands clear of the streets */
+  .account-button { @apply grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-sea text-[13px] leading-none font-semibold text-white transition-colors outline-offset-2 hover:bg-[#0A78F2] focus-visible:outline-2 focus-visible:outline-electric; }
+  .account-button-map { @apply absolute top-3 right-3 z-20 hidden size-[2.875rem] border-[5px] border-trench bg-clip-padding shadow-lg shadow-shade/30 aria-expanded:after:hidden light:shadow-shade/20; }
+  @media (width >= 48rem) {
+    .account-button-map { @apply grid; }
+    .tools-browse { top: 4.125rem; }
+  }
   /* The panel can be hidden (data-panel on .app, setPanel in home.js): it slides out and the map takes its room. This button, where
      the panel was, brings it back. "opening" keeps the map under the panel until it is in. Not on phones: the grip does this there */
   .panel-show { @apply absolute top-3 left-3 z-20 hidden; }
@@ -752,7 +760,7 @@
   .app[data-view="drive"] { --side: 0px; }
   .app[data-view="drive"] .deck { @apply pointer-events-none -translate-x-6 opacity-0 md:-translate-x-full; }
   .app[data-view="drive"] .deck > * { @apply pointer-events-none; }
-  .app[data-view="drive"] :is(.dock, .map-foot > :not(.map-credit), .tools-browse) { display: none !important; }
+  .app[data-view="drive"] :is(.dock, .map-foot > :not(.map-credit), .tools-browse, .account-button-map) { display: none !important; }
   @media (width < 48rem) { .app[data-view="drive"] .map-foot { left: auto; right: 0.625rem; bottom: calc(var(--foot) + 10.75rem + env(safe-area-inset-bottom)); } }
   @media (width < 48rem) and (height < 44rem) { .app[data-view="drive"] .map-foot { right: 4.25rem !important; } }      /* beside the tools, never under them */
   .app:not([data-view="drive"]) .drive { @apply hidden; }
