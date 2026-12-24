@@ -26,6 +26,8 @@ Double-click `index.html` (or `login.html`, or `home.html` for the map). Everyth
 - Tap a category (Petrol, Food, EV …), move the map and press **Search this area**.
 - Open **Map layers** for the look of the map: day, night or satellite, and turn on **3D view** under it. The look of the map and **Mode** are two separate settings: Mode changes the panels and controls, never the map.
 - Narrow the window below 1024 px: the city becomes a slim banner above the form.
+- On a short phone, or a phone on its side, the panel leaves the route card and the map's tools free, and the zoom buttons step aside (pinch to zoom).
+- In a browser with its graphics acceleration (WebGL) turned off, the map page says so and what to do, instead of waiting for a map that can't come.
 
 **Prototype-only behaviour** (remove or replace for production)
 - Any username and password sign in, except the password `wrong`. Signing in, or entering the demo, opens `home.html` (`done()` in `login.js`).
@@ -108,7 +110,7 @@ The token names describe a role, so in light mode `ice` is the dark text colour 
 - The tokens above are swapped under that attribute, so existing `bg-*`, `text-*` and `border-*` classes follow the mode on their own.
 - `data-color-mode="dark"` on any element keeps it dark in light mode.
 - For a one-off light-mode tweak, use the `light:` variant, e.g. `light:bg-sea/[0.07]`.
-- Secondary text gets a little more opacity so even small text keeps at least 4.5:1 contrast (WCAG AA). The rules are near the end of `src/styles.css`, as on Smart GeoRisk and AIROV.
+- Secondary text gets a little more opacity so even small text keeps at least 4.5:1 contrast (WCAG AA). The rules are near the end of `src/styles.css`, as on Smart GeoRisk and AIROV. The component classes with small text (`.panel-sub`, `.note`, `.stat-of` and so on) take the same steps with `light:`, and status words and the words in pills are a little deeper by day, so they keep it on tinted panels and selected rows too.
 - Logos swap with `logo-for-dark` (`arah-logo-reversed.svg`) and `logo-for-light` (`arah-logo.svg`).
 
 ## Login page

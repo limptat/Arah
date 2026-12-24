@@ -60,7 +60,6 @@
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
     const inOut = (t) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t));
-    const deg = (r) => (r * 180) / Math.PI;
     const fog = (Y) => 0.38 + 0.62 * smooth(0, 360, Y);   // the same haze as the static map: dimmer toward the top
     const el = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 

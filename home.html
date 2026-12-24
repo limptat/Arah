@@ -39,7 +39,7 @@
           <a href="#explore" data-go="explore" class="rounded-sm outline-offset-[6px] focus-visible:outline-2 focus-visible:outline-electric" aria-label="ARAH, back to the start">
             <img src="assets/img/arah-logo-reversed.svg" alt="" class="logo-for-dark h-8 w-auto" /><img src="assets/img/arah-logo.svg" alt="" class="logo-for-light h-8 w-auto" />
           </a>
-          <button type="button" class="account-button md:hidden" data-account aria-haspopup="true" aria-expanded="false" aria-controls="account" aria-label="Your account"><span data-initials></span></button>
+          <button type="button" class="account-button md:hidden" data-account aria-haspopup="true" aria-expanded="false" aria-controls="account" aria-label="Your account"><span data-initials aria-hidden="true"></span></button>
           <!-- Hides the panel, so the map has the whole window. Its twin on the map (panel-show) brings it back. As the run panel's button on AIROV's Vision page -->
           <button type="button" class="btn btn-ghost btn-icon btn-sm hidden md:inline-flex" data-panel-toggle="hide" aria-controls="deck" aria-expanded="true" aria-label="Hide panel" data-tip="Hide panel"><svg class="shrink-0 size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
         </div>
@@ -85,7 +85,7 @@
     </nav>
 
     <!-- ▼ app-user-menu: your initials, in the top right corner of the map, so it is there with the panel hidden too. On a phone it is in the route card -->
-    <button type="button" class="account-button account-button-map" data-account aria-haspopup="true" aria-expanded="false" aria-controls="account" aria-label="Your account" data-tip="Account" data-tip-left><span data-initials></span></button>
+    <button type="button" class="account-button account-button-map" data-account aria-haspopup="true" aria-expanded="false" aria-controls="account" aria-label="Your account" data-tip="Account" data-tip-left><span data-initials aria-hidden="true"></span></button>
 
     <!-- ▼ app-map-tools -->
     <div class="tools tools-browse" role="group" aria-label="Map tools">

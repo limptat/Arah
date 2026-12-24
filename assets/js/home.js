@@ -91,6 +91,15 @@
     if (phone()) return { top: panel.getBoundingClientRect().bottom - r.top + 6, right: 12, bottom: SNAP[S.snap || 'half']() + $('.dock').offsetHeight + 6, left: 12 };   // where the sheet will be, not where it is on its way
     return { top: 12, right: 64, bottom: 24, left: panelHidden() ? 64 : 12 };          // the panel is beside the map, not on it. Hidden, its button is
   };
+  // The example map is drawn with WebGL. Where the browser has that turned off, say so, instead of waiting for a map that can't come
+  const draws = () => { const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); return !!gl; };
+  if (!live && !draws()) {
+    app.dataset.map = 'none';
+    $('[data-loading]').removeAttribute('data-map-tone'); $('[data-loading]').removeAttribute('data-color-mode');       // no map, so it follows Mode
+    $('[data-loading] [role="status"]').outerHTML = `<div class="max-w-sm px-6 text-center" role="alert"><p class="text-lg font-semibold">The map can’t be drawn in this browser</p><p class="mt-2 text-sm leading-relaxed text-ice/70">Its graphics acceleration (WebGL) is off. Turn it on in the browser’s settings and try again, or open ARAH in another browser.</p><button type="button" class="btn btn-primary mt-5" data-retry>Try again</button></div>`;
+    $('[data-retry]').addEventListener('click', () => location.reload());
+    return;
+  }
   const m = (live ? G.createMap : ARAH.createMap)($('[data-map]'), { base: mapBase.get(), pad, on: {
     place: (p) => S.view !== 'drive' && openPlace(p), placeId: (id) => { if (S.view === 'drive') return; closePopups(); const n = ++S.ask; when(D.details(id), (p) => n === S.ask && (S.setting ? setOwn(p) : openPlace(p)), (e) => toast(G.why(e, 'Places API (New)'))); },
     point: (q) => {
@@ -154,7 +163,7 @@
     return [`<div class="space-y-5 p-4 pt-5 max-md:pt-1">
       <header>${live ? '' : `<p class="mb-1 text-[13px] text-ice/65">${hello}</p>`}<h2 class="sheet-title flex items-center gap-2.5" tabindex="-1" data-heading>${live ? hello : `<i class="size-2.5 shrink-0 rounded-full bg-${tone}-mark"></i>${say}`}</h2><p class="mt-1 flex items-center gap-2 text-sm text-ice/70">${under}</p></header>
       <div class="grid grid-cols-2 gap-2">${quick('home')}${quick('work')}</div>
-      <section><h3 class="section-title mb-1">Explore nearby</h3><div class="-mx-1 grid grid-cols-5">${Object.entries(short).map(([c, l]) => `<button type="button" class="cat-tile" data-do="cat:${c}" aria-label="${C.CATS[c].label}"><span class="cat-icon size-11" style="${catStyle({ cat: c })}">${icon(C.CATS[c].icon, 'size-[22px]')}</span>${l}</button>`).join('')}</div></section>
+      <section><h3 class="section-title mb-1">Explore nearby</h3><div class="-mx-1 grid grid-cols-5">${Object.entries(short).map(([c, l]) => `<button type="button" class="cat-tile" data-do="cat:${c}" aria-label="${l === C.CATS[c].label ? l : `${l}: ${esc(C.CATS[c].label)}`}"><span class="cat-icon size-11" style="${catStyle({ cat: c })}">${icon(C.CATS[c].icon, 'size-[22px]')}</span>${l}</button>`).join('')}</div></section>
       <section><div class="mb-1 flex items-baseline justify-between"><h3 class="section-title">Recent places</h3>${S.recent.length ? '<button type="button" class="link-quiet tap" data-do="clear-recent">Clear</button>' : ''}</div>
         ${S.recent.length ? `<div class="-mx-2.5">${S.recent.slice(0, 4).map((p) => row(full(p))).join('')}</div>` : '<p class="text-sm text-ice/60">Places you search for or visit show up here.</p>'}</section>
       ${S.reports.length ? `<section><h3 class="section-title mb-1">${live ? 'Your reports' : 'On the roads now <span class="font-normal text-ice/60">(sample)</span>'}</h3><div class="-mx-2.5">${S.reports.slice(0, 3).map(reportRow).join('')}</div></section>` : ''}
@@ -515,7 +524,9 @@
   function drawReports() { m.reports(S.reports, (r) => { toast(`${r.title} on ${r.road}${r.slow ? `, about ${r.slow} min slower` : ''}`); }); }
 
   /* The sheet on a phone: drag the grip, or press it, to make it taller or smaller */
-  const SNAP = { peek: () => 120, half: () => Math.round(innerHeight * 0.46), tall: () => Math.round(innerHeight * 0.56), full: () => innerHeight - panel.offsetHeight - 24 - $('.dock').offsetHeight };
+  // The sheet never covers the route card, also on a short phone. room: what is left between the card and the tabs
+  const room = (gap) => Math.max(170, Math.round(innerHeight - panel.getBoundingClientRect().bottom - $('.dock').offsetHeight - gap));
+  const SNAP = { peek: () => 120, half: () => Math.min(Math.round(innerHeight * 0.46), room(76)), tall: () => Math.min(Math.round(innerHeight * 0.56), room(8)), full: () => innerHeight - panel.offsetHeight - 24 - $('.dock').offsetHeight };
   function size(k) { S.snap = k; sheet.style.setProperty('--sheet', `${SNAP[k]()}px`); app.style.setProperty('--cut', phone() && S.view !== 'drive' ? `${Math.round(Math.min(SNAP[k](), innerHeight * 0.56) + $('.dock').offsetHeight)}px` : '0px'); }
   { const grip = $('[data-grip]'); let y0 = 0, h0 = 0, far = false;
     grip.addEventListener('pointerdown', (e) => { y0 = e.clientY; h0 = sheet.offsetHeight; far = false; grip.setPointerCapture(e.pointerId); sheet.classList.add('is-dragging'); });
